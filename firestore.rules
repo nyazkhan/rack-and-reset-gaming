@@ -1,25 +1,72 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function admins() {
+      return ['khannyaz1705@gmail.com', '1994chauhan7@gmail.com'];
+    }
     function isAdmin() {
+      return request.auth != null && request.auth.token.email in admins();
+    }
+    function roleIs(r) {
       return request.auth != null &&
-        request.auth.token.email in ['khannyaz1705@gmail.com'];
+        exists(/databases/$(database)/documents/roles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == r;
+    }
+    function isKitchen() { return roleIs('kitchen') || roleIs('staff') || isAdmin(); }
+    function isStaff()   { return roleIs('staff') || isAdmin(); }
+
+    match /resources/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /rateRules/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /menu/{id} {
+      allow read: if true;
+      allow update: if isAdmin() ||
+        (isKitchen() && request.resource.data.diff(resource.data)
+                          .affectedKeys().hasOnly(['available']));
+      allow create, delete: if isAdmin();
     }
     match /bookings/{id} {
       allow create: if (request.auth != null &&
-                        request.resource.data.uid == request.auth.uid) || isAdmin();
+                        request.resource.data.uid == request.auth.uid) || isStaff();
       allow read:   if request.auth != null &&
-                    (resource.data.uid == request.auth.uid || isAdmin());
-      allow update, delete: if isAdmin();
+                    (resource.data.uid == request.auth.uid || isStaff());
+      allow update: if isStaff() ||
+        (request.auth != null && resource.data.uid == request.auth.uid &&
+         request.resource.data.diff(resource.data)
+           .affectedKeys().hasOnly(['status', 'cancelledAt', 'cancelReason']) &&
+         request.resource.data.status == 'cancelled');
+      allow delete: if isAdmin();
     }
     match /slots/{id} {
       allow read: if true;
       allow create: if request.auth != null;
-      allow update, delete: if isAdmin();
+      allow update, delete: if isStaff();
     }
-    match /menu/{id} {
-      allow read: if true;
+    match /orders/{id} {
+      allow create: if request.auth != null;
+      allow read:   if isKitchen() ||
+                    (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isStaff() ||
+        (isKitchen() && request.resource.data.diff(resource.data)
+                          .affectedKeys().hasOnly(['status', 'readyAt', 'servedAt']));
+      allow delete: if isAdmin();
+    }
+    match /customers/{uid} {
+      allow read:  if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isStaff() || (request.auth != null && request.auth.uid == uid);
+    }
+    match /roles/{uid} {
+      allow read:  if request.auth != null && (request.auth.uid == uid || isStaff());
       allow write: if isAdmin();
+    }
+    match /counters/{id} {
+      allow read, write: if request.auth != null;
     }
   }
 }

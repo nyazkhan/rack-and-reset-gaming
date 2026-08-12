@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rack &amp; Reset — Kitchen</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=Spline+Sans+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--room:#0B100D;--card:#1A231C;--line:#2A3630;--chalk:#EFE9D8;--muted:#93A498;--brass:#CBA45C;--brass-soft:#E8D5A4;--felt:#1E7A4E;
+--display:'Young Serif',serif;--ui:'Schibsted Grotesk',system-ui,sans-serif;--mono:'Spline Sans Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:var(--room);color:var(--chalk);min-height:100vh;padding:24px}
+.card{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.logo{font-family:var(--display);font-size:22px;color:var(--brass-soft);text-align:center}
+.logo b{color:var(--chalk);font-weight:400}
+.sub{color:var(--muted);font-size:13px;text-align:center;margin:8px 0 18px;line-height:1.5}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#141B16;color:var(--chalk);font:inherit;margin-bottom:10px}
+.btn{width:100%;padding:12px;border-radius:11px;border:1px solid #0E3F27;background:linear-gradient(180deg,var(--felt),#125233);color:var(--chalk);font-weight:700;cursor:pointer}
+.err{color:#E88A76;font-size:13px;margin-top:10px;display:none}.err.on{display:block}
+.ok{color:var(--brass-soft);font-family:var(--mono);font-size:13px;margin-top:14px;line-height:1.6}
+a{color:var(--brass-soft)}
+</style>
+</head>
+<body>
+<div class="card" id="gate">
+  <div class="logo">RACK &amp; <b>RESET</b></div>
+  <p class="sub">Kitchen display · Phase 0 gate<br>Full KOT queue arrives in Phase 3</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="email">
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn" id="go">Sign in</button>
+  <p class="err" id="err"></p>
+  <div class="ok" id="msg" hidden></div>
+</div>
+<script type="module">
+import { firebaseConfig, getUserRole } from "./club147.js";
+
+const appM = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+const app = appM.initializeApp(firebaseConfig);
+const auth = A.getAuth(app);
+const db = F.getFirestore(app);
+
+async function showRole(u) {
+  const role = await getUserRole(db, F, u.uid, u.email);
+  const msg = document.getElementById("msg");
+  msg.hidden = false;
+  if (role === "kitchen" || role === "staff" || role === "admin") {
+    msg.innerHTML = `Signed in as <b>${u.email}</b><br>Role: <b>${role}</b><br><br>Kitchen queue UI ships in Phase 3.<br><a href="admin.html">Admin</a> · <a href="index.html">Site</a>`;
+  } else {
+    msg.innerHTML = `Signed in as <b>${u.email}</b><br>Role: <b>customer</b> — no kitchen access.<br>Ask an admin to add you in <code>roles/{uid}</code>.`;
+  }
+}
+
+A.onAuthStateChanged(auth, (u) => { if (u) showRole(u); });
+
+document.getElementById("go").onclick = async () => {
+  const err = document.getElementById("err");
+  err.classList.remove("on");
+  try {
+    await A.signInWithEmailAndPassword(
+      auth,
+      document.getElementById("email").value.trim(),
+      document.getElementById("pass").value
+    );
+  } catch (e) {
+    err.textContent = e.message.replace("Firebase: ", "");
+    err.classList.add("on");
+  }
+};
+</script>
+</body>
+</html>

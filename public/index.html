@@ -59,6 +59,7 @@
     {"@type": "LocationFeatureSpecification", "name": "Snooker tables", "value": true},
     {"@type": "LocationFeatureSpecification", "name": "Pool / billiard tables", "value": true},
     {"@type": "LocationFeatureSpecification", "name": "PlayStation consoles", "value": true},
+    {"@type": "LocationFeatureSpecification", "name": "Lounge / Atmosphere tables", "value": true},
     {"@type": "LocationFeatureSpecification", "name": "Free Wi-Fi", "value": true},
     {"@type": "LocationFeatureSpecification", "name": "Table service", "value": true}
   ],
@@ -133,8 +134,7 @@ a{color:inherit;text-decoration:none}
 
 /* sections */
 .sec{padding:56px 0}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
-@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:22px}
 .tbl-card .mini{margin-bottom:14px}
 .tbl-name{font-weight:800;font-size:17px}
 .tbl-meta{color:var(--muted);font-size:13px;margin:4px 0 12px}
@@ -203,8 +203,35 @@ a{color:inherit;text-decoration:none}
 /* booking */
 .book-grid{display:grid;grid-template-columns:1.2fr .9fr;gap:18px;margin-top:22px;align-items:start}
 @media(max-width:860px){.book-grid{grid-template-columns:1fr}}
-.pick-tables{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 @media(max-width:520px){.pick-tables{grid-template-columns:1fr}}
+
+/* PlayStation station thumb */
+.mini.ps{background:linear-gradient(180deg,#1a1f28,#0d1016);padding:6px;border-radius:12px}
+.ps-screen{position:relative;border-radius:8px;overflow:hidden;height:120px;
+  background:radial-gradient(120% 140% at 50% 10%,#2a3550,#12161f 70%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),inset 0 3px 10px rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center}
+.ps-screen::before{content:"";position:absolute;inset:18% 22%;border-radius:6px;border:1px solid rgba(203,164,92,.35);
+  background:linear-gradient(160deg,rgba(30,122,78,.25),rgba(18,82,51,.08))}
+.ps-badge{position:relative;z-index:1;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--brass-soft)}
+.ps-pad{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:42px;height:18px;border-radius:8px;
+  border:1px solid rgba(239,233,216,.25);background:rgba(0,0,0,.35)}
+.ps-pad::before,.ps-pad::after{content:"";position:absolute;top:50%;width:8px;height:8px;border-radius:50%;
+  border:1px solid rgba(239,233,216,.3);transform:translateY(-50%)}
+.ps-pad::before{left:6px}.ps-pad::after{right:6px}
+
+/* Atmosphere lounge thumb */
+.mini.atm{background:linear-gradient(180deg,#2a2218,#16120e);padding:6px;border-radius:12px}
+.atm-pad{position:relative;border-radius:8px;overflow:hidden;height:120px;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(203,164,92,.22),#1a1612 65%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.05);display:flex;align-items:flex-end;justify-content:center;gap:6px;padding-bottom:14px}
+.atm-seat{width:18px;height:14px;border-radius:4px 4px 2px 2px;background:rgba(203,164,92,.35);border:1px solid rgba(232,213,164,.25)}
+.atm-table{position:absolute;top:28%;left:50%;transform:translateX(-50%);width:46%;height:28%;border-radius:8px;
+  background:rgba(74,46,27,.7);border:1px solid rgba(203,164,92,.3)}
+.atm-badge{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--brass-soft)}
+
+#guestRow{margin-top:2px}
 .pt{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);text-align:left}
 .pt.on{border-color:var(--brass);background:rgba(203,164,92,.08)}
 .pt .felt{height:52px;border-radius:6px}
@@ -323,7 +350,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
         <a class="btn ghost" href="tel:+917838329347">Call +91 78383 29347</a>
       </div>
       <div class="hero-facts">
-        <div>Tables from <b>₹200/hr</b></div>
+        <div>From <b>₹150/hr</b></div>
         <div>Open <b>10 am – 2 am</b></div>
         <div>Happy hours <b>Mon–Fri 12–4 pm</b></div>
       </div>
@@ -345,9 +372,9 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 <!-- ================= TABLES ================= -->
 <section class="sec" id="tables">
   <div class="wrap">
-    <span class="eyebrow">The floor</span>
-    <h2 class="h-sec">Three tables, kept true.</h2>
-    <p class="sub">Well-maintained professional snooker and billiard tables — fresh cloth, level slate, straight cues. Book by the hour; extend in 30-minute steps if the frame’s going long.</p>
+    <span class="eyebrow">Book on the floor</span>
+    <h2 class="h-sec">Tables, consoles &amp; lounge.</h2>
+    <p class="sub">Snooker, pool, PlayStation, and Atmosphere lounge tables — book by the hour; lounge bookings include your guest count.</p>
     <div class="grid3" id="tableCards"></div>
   </div>
 </section>
@@ -365,7 +392,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
       </div>
       <div class="fac">
         <h3>Console gaming</h3>
-        <p>Gaming stations with the latest PlayStation consoles — perfect between frames or for a full session.</p>
+        <p>Book a PlayStation station by the hour — latest consoles, perfect between frames or for a full session. <a href="#book" style="color:var(--brass-soft);text-decoration:underline;text-underline-offset:3px">Book a station →</a></p>
       </div>
       <div class="fac">
         <h3>Food &amp; beverages</h3>
@@ -373,7 +400,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}
       </div>
       <div class="fac">
         <h3>Atmosphere</h3>
-        <p>Group-friendly vibe with free Wi‑Fi and table service so you can stay as long as the night runs.</p>
+        <p>Book a lounge table by the hour for your group — tell us the guest count, get free Wi‑Fi and table service. Open daily till 2 AM. <a href="#book" style="color:var(--brass-soft);text-decoration:underline;text-underline-offset:3px">Book a lounge table →</a></p>
       </div>
     </div>
   </div>
@@ -395,12 +422,21 @@ footer a{text-decoration:underline;text-underline-offset:3px}
   <div class="wrap">
     <span class="eyebrow">Book</span>
     <h2 class="h-sec">Pick your hour.</h2>
-    <p class="sub">Live availability · 10 AM–2 AM daily. Minimum 1 hour, extend in 30-minute steps. Free cancellation up to 2 hours before your slot.</p>
+    <p class="sub">Live availability for snooker, pool, PlayStation &amp; lounge tables · 10 AM–2 AM daily. Minimum 1 hour, extend in 30-minute steps. Free cancellation up to 2 hours before your slot.</p>
 
     <div class="book-grid">
       <div class="card">
-        <span class="lbl">Table</span>
+        <span class="lbl">Table / station</span>
         <div class="pick-tables" id="pickTables"></div>
+        <div id="guestRow" hidden>
+          <span class="lbl">Guests</span>
+          <div class="stepper">
+            <button class="step-btn" id="guestMinus" aria-label="Fewer guests">−</button>
+            <span class="step-val" id="guestVal">4</span>
+            <button class="step-btn" id="guestPlus" aria-label="More guests">+</button>
+          </div>
+          <p class="fineprint" id="guestHint" style="margin-top:8px">Lounge seating for your group — max 8 guests per table.</p>
+        </div>
         <span class="lbl">Date</span>
         <input type="date" id="bkDate">
         <span class="lbl">Start time</span>
@@ -415,14 +451,15 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 
       <div class="card sum">
         <span class="lbl" style="margin-top:0">Your booking</span>
-        <div class="bl"><span class="l">Table</span><span class="r" id="sTable">Snooker · Table 1</span></div>
+        <div class="bl"><span class="l">Station</span><span class="r" id="sTable">Snooker · Table 1</span></div>
+        <div class="bl" id="sGuestsRow" hidden><span class="l">Guests</span><span class="r" id="sGuests">4</span></div>
         <div class="bl"><span class="l">When</span><span class="r" id="sWhen">—</span></div>
-        <div class="bl"><span class="l">Table time</span><span class="r num" id="sTableAmt">₹600</span></div>
+        <div class="bl"><span class="l">Time</span><span class="r num" id="sTableAmt">₹600</span></div>
         <div class="bl" id="sDiscRow" hidden><span class="l">Happy hours · 20% off (Mon–Fri 12–4 pm)</span><span class="r num" id="sDisc">−₹0</span></div>
         <div class="bl" id="sFoodRow" hidden><span class="l">Food (pre-order)</span><span class="r num" id="sFoodAmt">₹0</span></div>
         <div class="bl" id="sGstRow" hidden><span class="l">GST 5% on food</span><span class="r num" id="sGst">₹0</span></div>
         <div class="bl total"><span>Total</span><span class="r" id="sTotal">₹600</span></div>
-        <button class="btn brass" id="bookBtn" style="width:100%;margin-top:12px">Book this table</button>
+        <button class="btn brass" id="bookBtn" style="width:100%;margin-top:12px">Confirm booking</button>
         <p class="err" id="bkWarn" style="margin-top:10px"></p>
         <p class="fineprint">Pay at the venue for now — online payment (UPI/cards) is switched on once the payment gateway is connected. Your slot is reserved either way.</p>
       </div>
@@ -542,9 +579,13 @@ const firebaseConfig = {
 
 /* ---------------- data ---------------- */
 const TABLES=[
-  {name:"Snooker · Table 1",rate:300,type:"snooker",meta:"12 ft · full size"},
-  {name:"Pool · Table 1",rate:200,type:"pool",meta:"8 ft · Aramith set"},
-  {name:"Pool · Table 2",rate:200,type:"pool",meta:"8 ft · Aramith set"},
+  {name:"Snooker · Table 1",rate:300,type:"snooker",meta:"12 ft · full size",cta:"Book this table"},
+  {name:"Pool · Table 1",rate:200,type:"pool",meta:"8 ft · Aramith set",cta:"Book this table"},
+  {name:"Pool · Table 2",rate:200,type:"pool",meta:"8 ft · Aramith set",cta:"Book this table"},
+  {name:"PlayStation · Station 1",rate:150,type:"ps",meta:"PS5 · dual sense",cta:"Book this station"},
+  {name:"PlayStation · Station 2",rate:150,type:"ps",meta:"PS5 · dual sense",cta:"Book this station"},
+  {name:"Atmosphere · Lounge 1",rate:200,type:"atmosphere",meta:"Group table · Wi‑Fi · service",cta:"Book lounge",maxGuests:8,minGuests:2},
+  {name:"Atmosphere · Lounge 2",rate:200,type:"atmosphere",meta:"Group table · Wi‑Fi · service",cta:"Book lounge",maxGuests:8,minGuests:2},
 ];
 const CATS=[["appetizers","Appetizers"],["indian","Indian Rice Bowls"],["mexican","Mexican Bowls"],["asian","Asian Bowls"],["desserts","Desserts"],["beverages","Beverages"]];
 const ICON={appetizers:"ic-momo",indian:"ic-bowl",mexican:"ic-mex",asian:"ic-asia",desserts:"ic-cake",beverages:"ic-glass"};
@@ -686,14 +727,22 @@ $("googleGo").onclick=async()=>{
 };
 
 /* ---------------- tables section ---------------- */
-function miniHTML(t,h){return `<div class="mini"><div class="felt" style="height:${h}px">
+function miniHTML(t,h){
+  if(t==="ps"){
+    return `<div class="mini ps"><div class="ps-screen" style="height:${h}px"><span class="ps-badge">PS5</span><span class="ps-pad"></span></div></div>`;
+  }
+  if(t==="atmosphere"){
+    return `<div class="mini atm"><div class="atm-pad" style="height:${h}px"><span class="atm-badge">LOUNGE</span><span class="atm-table"></span><span class="atm-seat"></span><span class="atm-seat"></span><span class="atm-seat"></span><span class="atm-seat"></span></div></div>`;
+  }
+  return `<div class="mini"><div class="felt" style="height:${h}px">
   <span class="pk tl"></span><span class="pk tr"></span><span class="pk bl"></span><span class="pk br"></span><span class="pk tm"></span><span class="pk bm"></span>
-  ${t==="snooker"?'<span class="baulk"></span><span class="dee"></span>':'<span class="spot"></span>'}</div></div>`}
+  ${t==="snooker"?'<span class="baulk"></span><span class="dee"></span>':'<span class="spot"></span>'}</div></div>`;
+}
 $("tableCards").innerHTML=TABLES.map((t,i)=>`
   <article class="card tbl-card">${miniHTML(t.type,120)}
     <div class="tbl-name">${t.name}</div><div class="tbl-meta">${t.meta}</div>
     <div class="tbl-row"><span class="rate">${inr(t.rate)}<span>/hr</span></span>
-    <button class="btn small" data-pick="${i}">Book this table</button></div>
+    <button class="btn small" data-pick="${i}">${t.cta||"Book"}</button></div>
   </article>`).join("");
 document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{pickTable(+b.dataset.pick);location.hash="#book";});
 
@@ -757,15 +806,35 @@ $("drawerClose").onclick=()=>$("drawer").classList.remove("on");
 $("drawerGo").onclick=()=>$("drawer").classList.remove("on");
 
 /* ---------------- booking ---------------- */
-const bk={table:0,date:defaultBookDate(),startH:null,hours:2};
+const bk={table:0,date:defaultBookDate(),startH:null,hours:2,guests:4};
 $("bkDate").min=todayStr();$("bkDate").value=bk.date;
 $("pickTables").innerHTML=TABLES.map((t,i)=>`
   <button class="pt${i===0?" on":""}" data-t="${i}">${miniHTML(t.type,52)}<b>${t.name}</b><span>${inr(t.rate)}/hr</span></button>`).join("");
-function pickTable(i){bk.table=i;document.querySelectorAll(".pt").forEach((p,j)=>p.classList.toggle("on",j===i));renderSlots();}
+function isAtmosphere(t){return t&&t.type==="atmosphere";}
+function syncGuestUI(){
+  const t=TABLES[bk.table], show=isAtmosphere(t);
+  $("guestRow").hidden=!show;
+  $("sGuestsRow").hidden=!show;
+  if(show){
+    const min=t.minGuests||2, max=t.maxGuests||8;
+    bk.guests=Math.min(max,Math.max(min,bk.guests||4));
+    $("guestVal").textContent=bk.guests+" guests";
+    $("guestHint").textContent=`Lounge seating for your group — ${min}–${max} guests · ${inr(t.rate)}/hr for the table.`;
+  }
+}
+function pickTable(i){bk.table=i;document.querySelectorAll(".pt").forEach((p,j)=>p.classList.toggle("on",j===i));syncGuestUI();renderSlots();}
 $("pickTables").onclick=e=>{const p=e.target.closest(".pt");if(p)pickTable(+p.dataset.t);};
 $("bkDate").onchange=()=>{bk.date=$("bkDate").value||defaultBookDate();renderSlots();};
 $("durMinus").onclick=()=>{bk.hours=Math.max(1,bk.hours-.5);renderSummary();};
 $("durPlus").onclick=()=>{bk.hours=Math.min(4,bk.hours+.5);renderSummary();};
+$("guestMinus").onclick=()=>{
+  const t=TABLES[bk.table],min=t.minGuests||2;
+  bk.guests=Math.max(min,bk.guests-1);syncGuestUI();renderSummary();
+};
+$("guestPlus").onclick=()=>{
+  const t=TABLES[bk.table],max=t.maxGuests||8;
+  bk.guests=Math.min(max,bk.guests+1);syncGuestUI();renderSummary();
+};
 let dayCache=[];
 function tableCharge(date,startH,hours,rate){
   if(startH===null)return{amt:rate*hours,disc:0};
@@ -795,6 +864,7 @@ function renderSummary(){
   const {t:food}=cartTotals(),gst=Math.round(food*.05);
   $("durVal").textContent=bk.hours+" hr";
   $("sTable").textContent=t.name;
+  if(isAtmosphere(t))$("sGuests").textContent=bk.guests+" guests";
   $("sWhen").textContent=bk.startH===null?"Pick a start time":`${dateLabel(bk.date)}, ${fmtH(bk.startH)}–${fmtH(bk.startH+bk.hours)}`;
   $("sTableAmt").textContent=inr(t.rate*bk.hours)+` (${bk.hours} × ${inr(t.rate)})`;
   $("sDiscRow").hidden=disc===0;$("sDisc").textContent="−"+inr(disc);
@@ -814,7 +884,9 @@ $("bookBtn").onclick=()=>{
   if(bk.startH===null){alert("Pick a start time first.");return;}
   if(!user){openOv("authOv");return;}
   $("cfName").value=user.displayName||"";
-  $("cfSummary").textContent=`${TABLES[bk.table].name} — ${dateLabel(bk.date)}, ${fmtH(bk.startH)}–${fmtH(bk.startH+bk.hours)} · Total ${$("sTotal").textContent}`;
+  const t=TABLES[bk.table];
+  const guestBit=isAtmosphere(t)?` · ${bk.guests} guests`:"";
+  $("cfSummary").textContent=`${t.name}${guestBit} — ${dateLabel(bk.date)}, ${fmtH(bk.startH)}–${fmtH(bk.startH+bk.hours)} · Total ${$("sTotal").textContent}`;
   openOv("cfOv");
 };
 $("cfGo").onclick=async()=>{
@@ -829,21 +901,23 @@ $("cfGo").onclick=async()=>{
     err.textContent="Sorry — that slot was just taken. Pick another time.";err.classList.add("on");btn.disabled=false;renderSlots();return;}
   const {amt,disc}=tableCharge(bk.date,bk.startH,bk.hours,t.rate);
   const {t:food}=cartTotals(),gst=Math.round(food*.05);
-  const b={uid:user.uid,name,phone,email:user.email||"",table:t.name,rate:t.rate,date:bk.date,startH:bk.startH,hours:bk.hours,
+  const b={uid:user.uid,name,phone,email:user.email||"",table:t.name,type:t.type,rate:t.rate,date:bk.date,startH:bk.startH,hours:bk.hours,
+    guests:isAtmosphere(t)?bk.guests:null,
     tableAmt:amt,discount:disc,food:[...cart.values()],foodAmt:food,gst,total:amt+food+gst,
     payMethod:$("cfPay").value,status:"confirmed",code:"RR-"+Math.floor(1000+Math.random()*9000)};
   try{await saveBooking(b);}catch(e){err.textContent=e.message;err.classList.add("on");btn.disabled=false;return;}
   btn.disabled=false;
   closeOv("cfOv");
   $("okCode").textContent=b.code;
-  $("okDeets").textContent=`${b.table} · ${dateLabel(b.date)}, ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)} · ${inr(b.total)} (${b.payMethod==="venue"?"pay at venue":"paid online"})`;
+  const gBit=b.guests?` · ${b.guests} guests`:"";
+  $("okDeets").textContent=`${b.table}${gBit} · ${dateLabel(b.date)}, ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)} · ${inr(b.total)} (${b.payMethod==="venue"?"pay at venue":"paid online"})`;
   openOv("okOv");cart.clear();updateCart();renderSlots();
 };
 $("myBk").onclick=async()=>{
   if(!user){openOv("authOv");return;}
   const list=await myBookings();
   $("mbList").innerHTML=list.length?list.sort((a,b)=>a.date<b.date?1:-1).map(b=>
-    `<div class="d-row"><span><b class="num">${esc(b.code)||""}</b><br>${esc(b.table)} · ${dateLabel(b.date)}, ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)}</span>
+    `<div class="d-row"><span><b class="num">${esc(b.code)||""}</b><br>${esc(b.table)}${b.guests?` · ${b.guests} guests`:""} · ${dateLabel(b.date)}, ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)}</span>
      <span class="status ${b.status==="confirmed"?"ok":"warn"}">${(b.status||"").toUpperCase()}</span></div>`).join("")
    :'<p class="sub">No bookings yet — your table history will show up here.</p>';
   openOv("mbOv");

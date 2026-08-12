@@ -1,8 +1,10 @@
 # Rack & Reset Gaming
 
-Online booking site for **Rack & Reset Gaming** — snooker, pool, PlayStation, and Bowlman kitchen in Sector 86, Faridabad.
+Online booking + operations stack for **Rack & Reset Gaming** — snooker, pool, PlayStation, Atmosphere lounge, and Bowlman kitchen in Sector 86, Faridabad.
 
-**Live:** [https://tedberry-1.web.app](https://tedberry-1.web.app) · **Admin:** [https://tedberry-1.web.app/admin](https://tedberry-1.web.app/admin)
+**Live:** [https://tedberry-1.web.app](https://tedberry-1.web.app)  
+**Admin:** [https://tedberry-1.web.app/admin](https://tedberry-1.web.app/admin)  
+**Kitchen (Phase 0 gate):** [https://tedberry-1.web.app/kitchen](https://tedberry-1.web.app/kitchen)
 
 ## Venue
 
@@ -12,57 +14,32 @@ Online booking site for **Rack & Reset Gaming** — snooker, pool, PlayStation, 
 | **Address** | Shop No 2, First Floor, Sai Dham Marg, Tigaon Road, near IMT College, Sector 86, Faridabad, Haryana 121007 |
 | **Phone** | [+91 78383 29347](tel:+917838329347) |
 | **Hours** | 10:00 AM – 2:00 AM, seven days a week |
-| **Happy hours** | Mon–Fri, 12–4 pm (20% off table time) |
 
-### Facilities
+## Build status (Full Build Plan v1.0)
 
-- Professional snooker & billiard tables
-- PlayStation console stations
-- Bowlman in-house food & beverages
-- Free Wi-Fi and table service
+| Phase | Status |
+|---|---|
+| **0 Foundations** — rules, indexes, roles, `club147.js`, kitchen gate | Done |
+| **1 Resources + pricing as data** | Next |
+| **2 Orders collection** | Pending |
+| **3 Kitchen KOT screen** | Pending |
+| **4 Customer dashboard** | Pending |
+| **5 Admin bookings + analytics** | Pending |
+| **6 Customers tab** | Pending |
+| **7 Payments + notifications** | Optional |
+| **8 Polish** | Later |
 
 ## Stack
 
-- Static site (`public/index.html`, `public/admin.html`)
+- Static hosting (`public/`)
 - Firebase Auth + Cloud Firestore (`tedberry-1`)
-- Firebase Hosting
+- Shared helpers: `public/club147.js`
 
-## Project layout
-
-```
-├── public/           # Hosted assets (site + admin + SEO files)
-├── firestore.rules   # Security rules
-├── firebase.json     # Hosting + Firestore config
-├── scripts/          # One-off setup helpers
-└── .github/workflows # Optional GitHub Pages deploy
-```
-
-## Local preview
+## Deploy
 
 ```bash
-npx serve public
+firebase deploy --only hosting,firestore --project tedberry-1
 ```
-
-## Deploy (Firebase Hosting)
-
-```bash
-npm i -g firebase-tools
-firebase login
-firebase deploy --only hosting --project tedberry-1
-```
-
-Deploy rules:
-
-```bash
-firebase deploy --only firestore:rules --project tedberry-1
-```
-
-## SEO
-
-- Title / description / Open Graph / Twitter cards
-- JSON-LD `EntertainmentBusiness` with address, phone, hours
-- `robots.txt` + `sitemap.xml`
-- Canonical URL → https://tedberry-1.web.app/
 
 ## License
 
