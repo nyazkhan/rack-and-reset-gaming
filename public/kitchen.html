@@ -2,74 +2,591 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Rack &amp; Reset — Kitchen</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B100D">
+<link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=Spline+Sans+Mono:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--room:#0B100D;--card:#1A231C;--line:#2A3630;--chalk:#EFE9D8;--muted:#93A498;--brass:#CBA45C;--brass-soft:#E8D5A4;--felt:#1E7A4E;
---display:'Young Serif',serif;--ui:'Schibsted Grotesk',system-ui,sans-serif;--mono:'Spline Sans Mono',monospace}
+:root{
+  --room:#0B100D;--surface:#141B16;--card:#1A231C;--card2:#202B22;--line:#2A3630;
+  --felt:#1E7A4E;--felt-deep:#125233;--chalk:#EFE9D8;--muted:#93A498;
+  --brass:#CBA45C;--brass-soft:#E8D5A4;--amber:#D89B3D;--red:#CE4B33;--ok:#57B87F;
+  --display:'Young Serif',serif;--ui:'Schibsted Grotesk',system-ui,sans-serif;--mono:'Spline Sans Mono',monospace;
+  --late-mins:12;--very-late-mins:24;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--ui);background:var(--room);color:var(--chalk);min-height:100vh;padding:24px}
-.card{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.logo{font-family:var(--display);font-size:22px;color:var(--brass-soft);text-align:center}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  font-family:var(--ui);background:var(--room);color:var(--chalk);
+  background-image:radial-gradient(50rem 30rem at 50% -20%,rgba(30,122,78,.18),transparent 55%);
+  overflow:hidden;
+}
+body.flash{animation:flashbg .7s ease}
+@keyframes flashbg{
+  0%,100%{background-color:var(--room)}
+  30%{background-color:#1a3a28}
+  55%{background-color:#2a2410}
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input{font-family:inherit;color:var(--chalk);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px;font-size:16px;width:100%}
+input:focus{outline:2px solid var(--brass)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:14px;font-weight:800;font-size:16px;padding:16px 18px;
+  background:linear-gradient(180deg,var(--felt),var(--felt-deep));color:var(--chalk);border:1px solid #0E3F27;
+  min-height:52px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.btn.brass{background:linear-gradient(180deg,#D9B76F,#B8904A);color:#221A0C;border-color:#8F6E33}
+.btn.ghost{background:var(--surface);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.4;cursor:default}
+.err{color:#E88A76;font-size:14px;margin-top:10px;display:none}.err.on{display:block}
+.num{font-family:var(--mono)}
+
+/* gate */
+#gate{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.gate-card{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.logo{font-family:var(--display);font-size:26px;color:var(--brass-soft);text-align:center}
 .logo b{color:var(--chalk);font-weight:400}
-.sub{color:var(--muted);font-size:13px;text-align:center;margin:8px 0 18px;line-height:1.5}
-input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#141B16;color:var(--chalk);font:inherit;margin-bottom:10px}
-.btn{width:100%;padding:12px;border-radius:11px;border:1px solid #0E3F27;background:linear-gradient(180deg,var(--felt),#125233);color:var(--chalk);font-weight:700;cursor:pointer}
-.err{color:#E88A76;font-size:13px;margin-top:10px;display:none}.err.on{display:block}
-.ok{color:var(--brass-soft);font-family:var(--mono);font-size:13px;margin-top:14px;line-height:1.6}
-a{color:var(--brass-soft)}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin:10px 0 18px;line-height:1.5}
+.field{margin-bottom:12px}
+
+/* board */
+#board{display:none;height:100vh;flex-direction:column}
+#board.on{display:flex}
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(11,16,13,.95);backdrop-filter:blur(8px);
+}
+.top-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.t-logo{font-family:var(--display);font-size:18px;color:var(--brass-soft)}
+.t-logo b{color:var(--chalk);font-weight:400}
+.clock{font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.06em}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:88px}
+.stat .k{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-family:var(--mono);font-size:20px;color:var(--brass-soft);margin-top:2px}
+.top-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tog{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--muted)
+}
+.tog.on{color:var(--brass-soft);border-color:var(--brass);background:rgba(203,164,92,.12)}
+.app-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.app-nav a{font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--card);text-decoration:none}
+.app-nav a:hover{color:var(--chalk);border-color:var(--brass)}
+.app-nav a.on{background:var(--brass);color:#221A0C;border-color:var(--brass)}
+.chiprow{display:flex;gap:6px}
+.chip{
+  border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800;
+  color:var(--muted);background:var(--card)
+}
+.chip.on{background:var(--brass);color:#221A0C;border-color:var(--brass)}
+
+.main{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:10px;min-height:0}
+@media(max-width:900px){
+  body{overflow:auto}
+  #board{height:auto;min-height:100vh}
+  .main{grid-template-columns:1fr;min-height:auto}
+}
+.col{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.col-h{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card2);z-index:2
+}
+.col-h h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+.col-h .n{font-family:var(--mono);font-size:18px;color:var(--brass-soft)}
+.col.new .col-h h2{color:#E8D5A4}
+.col.prep .col-h h2{color:var(--amber)}
+.col.ready .col-h h2{color:var(--ok)}
+.col-body{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.empty{color:var(--muted);font-size:14px;padding:18px 8px;text-align:center}
+
+.ticket{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+  border-left:5px solid var(--brass);
+}
+.ticket.late{border-left-color:var(--amber);box-shadow:0 0 0 1px rgba(216,155,61,.35)}
+.ticket.very-late{border-left-color:var(--red);box-shadow:0 0 0 1px rgba(206,75,51,.45);animation:pulse 1.4s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.01)}}
+.ticket.newish{outline:2px solid var(--brass);animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.97);opacity:.6}to{transform:scale(1);opacity:1}}
+.t-res{font-size:22px;font-weight:900;letter-spacing:.02em;line-height:1.15;text-transform:uppercase}
+.t-meta{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.t-meta b{color:var(--brass-soft);font-weight:700}
+.badge{
+  display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10px;
+  letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted)
+}
+.badge.bar{color:#7EB8E8;border-color:rgba(126,184,232,.45)}
+.badge.kitchen{color:#A8D4B5;border-color:rgba(87,184,127,.4)}
+.items{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:16px;font-weight:700}
+.item .qty{font-family:var(--mono);color:var(--brass-soft);min-width:2.2em}
+.item .note{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.acts{margin-top:14px}
+.acts .btn{font-size:17px;padding:18px}
+
+.bottom{
+  border-top:1px solid var(--line);background:rgba(11,16,13,.96);
+  display:grid;grid-template-columns:1.2fr .8fr;gap:10px;padding:10px 12px;max-height:28vh;
+}
+@media(max-width:900px){.bottom{grid-template-columns:1fr;max-height:none}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:0;overflow:auto}
+.panel h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+.hist-row:last-child{border-bottom:none}
+.hist-row .m{color:var(--muted);font-family:var(--mono);font-size:11px}
+.eighty{display:flex;flex-direction:column;gap:8px}
+.eighty input{padding:12px}
+.mlist{display:flex;flex-direction:column;gap:6px;max-height:140px;overflow:auto}
+.mrow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700
+}
+.mrow.off{opacity:.55}
+.mrow .tag{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.deny{max-width:420px;margin:20vh auto;padding:24px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.deny a{color:var(--brass-soft)}
 </style>
 </head>
 <body>
-<div class="card" id="gate">
-  <div class="logo">RACK &amp; <b>RESET</b></div>
-  <p class="sub">Kitchen display · Phase 0 gate<br>Full KOT queue arrives in Phase 3</p>
-  <input id="email" type="email" placeholder="Email" autocomplete="email">
-  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
-  <button class="btn" id="go">Sign in</button>
-  <p class="err" id="err"></p>
-  <div class="ok" id="msg" hidden></div>
+<div id="gate">
+  <div class="gate-card">
+    <div class="logo">RACK &amp; <b>RESET</b></div>
+    <p class="sub">Kitchen display · KOT queue<br>Kitchen / staff / admin only</p>
+    <div class="field"><input id="email" type="email" placeholder="Email" autocomplete="email"></div>
+    <div class="field"><input id="pass" type="password" placeholder="Password" autocomplete="current-password"></div>
+    <button class="btn wide" id="go">Sign in</button>
+    <p class="err" id="err"></p>
+  </div>
 </div>
+
+<div id="deny" class="deny" hidden>
+  <div class="logo" style="margin-bottom:10px">RACK &amp; <b>RESET</b></div>
+  <p class="sub" id="denyMsg">No kitchen access for this account.</p>
+  <button class="btn ghost wide" id="denyOut" style="margin-top:8px">Sign out</button>
+</div>
+
+<div id="board">
+  <header class="top">
+    <div class="top-left">
+      <span class="t-logo">RACK &amp; <b>RESET</b> · Kitchen</span>
+      <span class="clock" id="clock">—</span>
+      <div class="chiprow" id="stationFilter">
+        <button class="chip on" data-st="all">All</button>
+        <button class="chip" data-st="kitchen">Kitchen</button>
+        <button class="chip" data-st="bar">Bar</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Open</div><div class="v" id="sOpen">0</div></div>
+      <div class="stat"><div class="k">Done today</div><div class="v" id="sDone">0</div></div>
+      <div class="stat"><div class="k">Items out</div><div class="v" id="sItems">0</div></div>
+    </div>
+    <div class="top-acts">
+      <nav class="app-nav" id="staffNav" aria-label="Staff areas" hidden>
+        <a href="admin.html">Admin</a>
+        <a class="on" href="kitchen.html">Kitchen</a>
+        <a href="dashboard.html">Account</a>
+        <a href="index.html">Site</a>
+      </nav>
+      <button class="tog on" id="soundTog" title="New ticket alert">🔔 Sound on</button>
+      <button class="btn ghost" id="eightyBtn" style="min-height:44px;padding:10px 14px;font-size:13px">86 menu</button>
+      <button class="btn ghost" id="out" style="min-height:44px;padding:10px 14px;font-size:13px">Sign out</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="col new">
+      <div class="col-h"><h2>New</h2><span class="n" id="nNew">0</span></div>
+      <div class="col-body" id="colNew"><p class="empty">Waiting for tickets…</p></div>
+    </section>
+    <section class="col prep">
+      <div class="col-h"><h2>Preparing</h2><span class="n" id="nPrep">0</span></div>
+      <div class="col-body" id="colPrep"><p class="empty">Nothing cooking</p></div>
+    </section>
+    <section class="col ready">
+      <div class="col-h"><h2>Ready</h2><span class="n" id="nReady">0</span></div>
+      <div class="col-body" id="colReady"><p class="empty">Nothing to run</p></div>
+    </section>
+  </div>
+
+  <footer class="bottom">
+    <div class="panel">
+      <h3>Served · last 2 hours</h3>
+      <div class="hist" id="hist"><p class="empty">No recent served tickets</p></div>
+    </div>
+    <div class="panel" id="eightyPanel">
+      <h3>86 an item · mark unavailable</h3>
+      <div class="eighty">
+        <input id="mSearch" type="search" placeholder="Search menu…" autocomplete="off">
+        <div class="mlist" id="mList"><p class="empty">Loading menu…</p></div>
+      </div>
+    </div>
+  </footer>
+</div>
+
 <script type="module">
-import { firebaseConfig, getUserRole } from "./club147.js";
+import { firebaseConfig, getUserRole, todayStr, esc, pad, isAdminEmail } from "./club147.js";
 
 const appM = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
 const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
 const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
 const app = appM.initializeApp(firebaseConfig);
 const auth = A.getAuth(app);
 const db = F.getFirestore(app);
 
-async function showRole(u) {
-  const role = await getUserRole(db, F, u.uid, u.email);
-  const msg = document.getElementById("msg");
-  msg.hidden = false;
-  if (role === "kitchen" || role === "staff" || role === "admin") {
-    msg.innerHTML = `Signed in as <b>${u.email}</b><br>Role: <b>${role}</b><br><br>Kitchen queue UI ships in Phase 3.<br><a href="admin.html">Admin</a> · <a href="index.html">Site</a>`;
-  } else {
-    msg.innerHTML = `Signed in as <b>${u.email}</b><br>Role: <b>customer</b> — no kitchen access.<br>Ask an admin to add you in <code>roles/{uid}</code>.`;
+const $ = (id) => document.getElementById(id);
+const LATE = 12;
+const VERY_LATE = 24;
+
+let ORDERS = [];
+let MENU = [];
+let STATION = "all";
+let SOUND = true;
+let knownIds = new Set();
+let bootstrapped = false;
+let unsubOrders = null;
+let unsubMenu = null;
+let tickTimer = null;
+
+function nowClock() {
+  const d = new Date();
+  const h = d.getHours() % 12 || 12;
+  const m = pad(d.getMinutes());
+  const s = pad(d.getSeconds());
+  const ap = d.getHours() >= 12 ? "pm" : "am";
+  $("clock").textContent = `${h}:${m}:${s} ${ap} · ${todayStr()}`;
+}
+
+function placedMs(o) {
+  const p = o.placedAt;
+  if (p && typeof p.toMillis === "function") return p.toMillis();
+  if (p && typeof p.seconds === "number") return p.seconds * 1000;
+  if (typeof p === "number") return p;
+  return Date.now();
+}
+
+function minsAgo(o) {
+  return Math.max(0, Math.floor((Date.now() - placedMs(o)) / 60000));
+}
+
+function lateClass(o) {
+  const m = minsAgo(o);
+  if (m >= VERY_LATE) return "very-late";
+  if (m >= LATE) return "late";
+  return "";
+}
+
+function beep() {
+  if (!SOUND) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "square";
+    o.frequency.value = 880;
+    g.gain.value = 0.04;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    setTimeout(() => { o.frequency.value = 1175; }, 120);
+    setTimeout(() => { o.stop(); ctx.close(); }, 320);
+  } catch (_) {}
+}
+
+function flash() {
+  document.body.classList.remove("flash");
+  void document.body.offsetWidth;
+  document.body.classList.add("flash");
+}
+
+function resourceLabel(o) {
+  return String(o.resource || o.table || "Counter").replace(/\s*·\s*/g, " · ");
+}
+
+function itemLine(it) {
+  const name = esc(it.name || "");
+  const v = it.variant ? ` · ${esc(it.variant)}` : "";
+  const note = it.note ? `<span class="note">${esc(it.note)}</span>` : "";
+  const st = it.station && it.station !== (STATION === "all" ? "" : STATION)
+    ? `<span class="badge ${esc(it.station)}" style="margin-left:6px">${esc(it.station)}</span>` : "";
+  return `<div class="item"><span class="qty">${it.qty || 1}×</span><div>${name}${v}${st}${note}</div></div>`;
+}
+
+function nextAction(status) {
+  if (status === "placed") return { next: "preparing", label: "Start" };
+  if (status === "preparing") return { next: "ready", label: "Ready" };
+  if (status === "ready") return { next: "served", label: "Served", brass: true };
+  return null;
+}
+
+function ticketHtml(o, isNew) {
+  const act = nextAction(o.status);
+  const m = minsAgo(o);
+  const badge = o.station
+    ? `<span class="badge ${esc(o.station)}">${esc(o.station)}</span>`
+    : "";
+  const items = (o.items || []).filter((it) => {
+    if (STATION === "all") return true;
+    return (it.station || o.station || "kitchen") === STATION;
+  });
+  if (STATION !== "all" && !items.length && (o.station || "kitchen") !== STATION) return "";
+
+  return `<article class="ticket ${lateClass(o)} ${isNew ? "newish" : ""}" data-id="${esc(o.id)}">
+    <div class="t-res">${esc(resourceLabel(o))}</div>
+    <div class="t-meta">
+      <span>KOT <b>#${o.kot || "—"}</b></span>
+      <span><b>${m}</b> min</span>
+      ${badge}
+      ${o.source ? `<span>${esc(o.source)}</span>` : ""}
+    </div>
+    <div class="items">${items.map(itemLine).join("") || '<p class="empty" style="padding:4px 0">No items</p>'}</div>
+    ${act ? `<div class="acts"><button class="btn wide ${act.brass ? "brass" : ""}" data-adv="${esc(o.id)}" data-next="${act.next}">${act.label}</button></div>` : ""}
+  </article>`;
+}
+
+function filterStation(list) {
+  if (STATION === "all") return list;
+  return list.filter((o) => {
+    if ((o.station || "kitchen") === STATION) return true;
+    return (o.items || []).some((it) => (it.station || "kitchen") === STATION);
+  });
+}
+
+function renderBoard() {
+  const open = ["placed", "preparing", "ready"];
+  const live = filterStation(ORDERS.filter((o) => open.includes(o.status)));
+  const by = (s) => live.filter((o) => o.status === s).sort((a, b) => placedMs(a) - placedMs(b));
+
+  const cols = [
+    ["colNew", "nNew", by("placed")],
+    ["colPrep", "nPrep", by("preparing")],
+    ["colReady", "nReady", by("ready")],
+  ];
+  for (const [id, nid, list] of cols) {
+    $(nid).textContent = String(list.length);
+    $(id).innerHTML = list.length
+      ? list.map((o) => ticketHtml(o, !bootstrapped ? false : false)).join("")
+      : `<p class="empty">${id === "colNew" ? "Waiting for tickets…" : id === "colPrep" ? "Nothing cooking" : "Nothing to run"}</p>`;
+  }
+
+  const served = ORDERS.filter((o) => o.status === "served");
+  const twoH = Date.now() - 2 * 60 * 60 * 1000;
+  const recent = served
+    .filter((o) => {
+      const t = o.servedAt?.toMillis?.() || o.servedAt?.seconds * 1000 || placedMs(o);
+      return t >= twoH;
+    })
+    .sort((a, b) => (b.servedAt?.toMillis?.() || 0) - (a.servedAt?.toMillis?.() || 0))
+    .slice(0, 20);
+
+  $("hist").innerHTML = recent.length
+    ? recent.map((o) => {
+        const items = (o.items || []).reduce((a, x) => a + (x.qty || 0), 0);
+        return `<div class="hist-row"><div><b>${esc(resourceLabel(o))}</b> · KOT #${o.kot || "—"}<div class="m">${items} item${items === 1 ? "" : "s"}</div></div><span class="m">served</span></div>`;
+      }).join("")
+    : '<p class="empty">No recent served tickets</p>';
+
+  const todayOpen = ORDERS.filter((o) => open.includes(o.status));
+  const done = served.length;
+  const itemsOut = served.reduce((a, o) => a + (o.items || []).reduce((x, it) => x + (it.qty || 0), 0), 0);
+  $("sOpen").textContent = String(todayOpen.length);
+  $("sDone").textContent = String(done);
+  $("sItems").textContent = String(itemsOut);
+}
+
+function detectNew(list) {
+  const ids = new Set(list.map((o) => o.id));
+  if (!bootstrapped) {
+    knownIds = ids;
+    bootstrapped = true;
+    return;
+  }
+  const fresh = list.filter((o) => !knownIds.has(o.id) && o.status === "placed");
+  knownIds = ids;
+  if (fresh.length) {
+    beep();
+    flash();
   }
 }
 
-A.onAuthStateChanged(auth, (u) => { if (u) showRole(u); });
+function watchOrders() {
+  if (unsubOrders) unsubOrders();
+  const { collection, query, where, onSnapshot } = F;
+  const q = query(collection(db, "orders"), where("date", "==", todayStr()));
+  unsubOrders = onSnapshot(q, (snap) => {
+    ORDERS = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    detectNew(ORDERS);
+    renderBoard();
+  }, (e) => {
+    $("colNew").innerHTML = `<p class="empty">Queue error: ${esc(e.message)}</p>`;
+  });
+}
 
-document.getElementById("go").onclick = async () => {
-  const err = document.getElementById("err");
+function renderMenu() {
+  const q = ($("mSearch").value || "").trim().toLowerCase();
+  const list = MENU.filter((m) => !q || String(m.n || m.name || "").toLowerCase().includes(q))
+    .sort((a, b) => String(a.n || "").localeCompare(String(b.n || "")));
+  $("mList").innerHTML = list.length
+    ? list.map((m) => {
+        const on = m.available !== false;
+        return `<button class="mrow ${on ? "" : "off"}" data-mid="${esc(m.id)}" data-on="${on ? "1" : "0"}">
+          <span>${esc(m.n || m.name)}<div class="tag">${esc(m.c || m.category || "")}</div></span>
+          <span class="tag">${on ? "86 →" : "RESTORE"}</span>
+        </button>`;
+      }).join("")
+    : '<p class="empty">No menu items</p>';
+}
+
+function watchMenu() {
+  if (unsubMenu) unsubMenu();
+  const { collection, onSnapshot } = F;
+  unsubMenu = onSnapshot(collection(db, "menu"), (snap) => {
+    MENU = snap.docs.map((d) => {
+      const data = d.data();
+      return { id: d.id, ...data, n: data.name || data.n, c: data.cat || data.c };
+    });
+    renderMenu();
+  }, () => {
+    $("mList").innerHTML = '<p class="empty">Menu unavailable</p>';
+  });
+}
+
+async function advance(id, next) {
+  const { doc, updateDoc, serverTimestamp } = F;
+  const patch = { status: next };
+  if (next === "ready") patch.readyAt = serverTimestamp();
+  if (next === "served") patch.servedAt = serverTimestamp();
+  if (next === "preparing") patch.prepAt = serverTimestamp();
+  await updateDoc(doc(db, "orders", id), patch);
+}
+
+async function toggle86(id, currentlyOn) {
+  const { doc, updateDoc } = F;
+  await updateDoc(doc(db, "menu", id), { available: !currentlyOn });
+}
+
+function enter() {
+  $("gate").hidden = true;
+  $("deny").hidden = true;
+  $("board").classList.add("on");
+  bootstrapped = false;
+  knownIds = new Set();
+  watchOrders();
+  watchMenu();
+  nowClock();
+  if (tickTimer) clearInterval(tickTimer);
+  tickTimer = setInterval(() => { nowClock(); renderBoard(); }, 15000);
+}
+
+function refuse(msg) {
+  $("gate").hidden = true;
+  $("board").classList.remove("on");
+  $("deny").hidden = false;
+  $("denyMsg").textContent = msg;
+}
+
+A.onAuthStateChanged(auth, async (u) => {
+  if (!u) {
+    $("gate").hidden = false;
+    $("deny").hidden = true;
+    $("board").classList.remove("on");
+    if (unsubOrders) unsubOrders();
+    if (unsubMenu) unsubMenu();
+    return;
+  }
+  const role = await getUserRole(db, F, u.uid, u.email);
+  if (role === "kitchen" || role === "staff" || role === "admin") {
+    enter();
+    // Admin/staff switcher: Admin link only for admin emails (admin.html gate)
+    const nav = $("staffNav");
+    if (nav) {
+      nav.hidden = false;
+      if (!isAdminEmail(u.email) && role !== "admin") {
+        const adminLink = nav.querySelector('a[href="admin.html"]');
+        if (adminLink) adminLink.hidden = true;
+      }
+    }
+  } else {
+    refuse(`Signed in as ${u.email} · role "${role || "customer"}" — no kitchen access. Ask an admin to set roles/{uid}.`);
+  }
+});
+
+$("go").onclick = async () => {
+  const err = $("err");
   err.classList.remove("on");
   try {
-    await A.signInWithEmailAndPassword(
-      auth,
-      document.getElementById("email").value.trim(),
-      document.getElementById("pass").value
-    );
+    await A.signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
   } catch (e) {
     err.textContent = e.message.replace("Firebase: ", "");
     err.classList.add("on");
   }
 };
+
+$("out").onclick = () => A.signOut(auth);
+$("denyOut").onclick = () => A.signOut(auth);
+
+$("soundTog").onclick = () => {
+  SOUND = !SOUND;
+  $("soundTog").classList.toggle("on", SOUND);
+  $("soundTog").textContent = SOUND ? "🔔 Sound on" : "🔕 Sound off";
+};
+
+$("stationFilter").onclick = (e) => {
+  const c = e.target.closest(".chip");
+  if (!c) return;
+  STATION = c.dataset.st;
+  [...$("stationFilter").children].forEach((x) => x.classList.toggle("on", x === c));
+  renderBoard();
+};
+
+$("colNew").addEventListener("click", onAdv);
+$("colPrep").addEventListener("click", onAdv);
+$("colReady").addEventListener("click", onAdv);
+
+async function onAdv(e) {
+  const btn = e.target.closest("[data-adv]");
+  if (!btn) return;
+  btn.disabled = true;
+  try {
+    await advance(btn.dataset.adv, btn.dataset.next);
+  } catch (err) {
+    alert(err.message || String(err));
+    btn.disabled = false;
+  }
+}
+
+$("mSearch").oninput = renderMenu;
+$("mList").onclick = async (e) => {
+  const row = e.target.closest("[data-mid]");
+  if (!row) return;
+  row.disabled = true;
+  try {
+    await toggle86(row.dataset.mid, row.dataset.on === "1");
+  } catch (err) {
+    alert(err.message || String(err));
+  }
+};
+
+$("eightyBtn").onclick = () => {
+  $("eightyPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $("mSearch").focus();
+};
+
+nowClock();
+setInterval(nowClock, 1000);
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>
 </html>

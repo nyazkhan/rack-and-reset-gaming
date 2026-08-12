@@ -20,8 +20,8 @@ Online booking + operations stack for **Rack & Reset Gaming** — snooker, pool,
 | Phase | Status |
 |---|---|
 | **0 Foundations** — rules, indexes, roles, `club147.js`, kitchen gate | Done |
-| **1 Resources + pricing as data** | Next |
-| **2 Orders collection** | Pending |
+| **1 Resources + pricing as data** | Done |
+| **2 Orders collection** | Next |
 | **3 Kitchen KOT screen** | Pending |
 | **4 Customer dashboard** | Pending |
 | **5 Admin bookings + analytics** | Pending |

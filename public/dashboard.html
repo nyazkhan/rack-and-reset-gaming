@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My account — Rack &amp; Reset Gaming</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B100D">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=Spline+Sans+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --room:#0B100D;--surface:#141B16;--card:#1A231C;--line:#2A3630;
+  --felt:#1E7A4E;--felt-deep:#125233;--chalk:#EFE9D8;--muted:#93A498;
+  --brass:#CBA45C;--brass-soft:#E8D5A4;--amber:#D89B3D;--red:#CE4B33;--ok:#57B87F;
+  --display:'Young Serif',serif;--ui:'Schibsted Grotesk',system-ui,sans-serif;--mono:'Spline Sans Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{
+  font-family:var(--ui);background:var(--room);color:var(--chalk);min-height:100vh;
+  background-image:radial-gradient(50rem 32rem at 90% -10%,rgba(30,122,78,.16),transparent 55%);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input{font-family:inherit;color:var(--chalk);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14px;width:100%}
+input:focus{outline:2px solid var(--brass)}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px 80px}
+.num{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin:28px 0 12px;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;font-weight:700;font-size:13.5px;
+  padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep));color:var(--chalk);border:1px solid #0E3F27}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.btn.brass{background:linear-gradient(180deg,#D9B76F,#B8904A);color:#221A0C;border-color:#8F6E33}
+.btn.stop{background:none;border:1px solid rgba(206,75,51,.55);color:#E88A76}
+.btn.tiny{padding:7px 11px;font-size:12px;border-radius:9px}
+.btn[disabled]{opacity:.45;cursor:default}
+.status{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.status.ok{color:var(--ok);border:1px solid rgba(87,184,127,.4)}
+.status.warn{color:var(--amber);border:1px solid rgba(216,155,61,.45)}
+.status.bad{color:#E88A76;border:1px solid rgba(206,75,51,.5)}
+.err{color:#E88A76;font-size:13px;margin-top:8px;display:none}.err.on{display:block}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:16px 4px;text-align:center}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(11,16,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:920px;margin:0 auto;padding:13px 18px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-size:18px;color:var(--brass-soft)}
+.logo b{color:var(--chalk);font-weight:400}
+.top-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.app-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.app-nav a{font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--card)}
+.app-nav a:hover{color:var(--chalk);border-color:var(--brass)}
+.app-nav a.on{background:var(--brass);color:#221A0C;border-color:var(--brass)}
+
+#gate{display:flex;align-items:center;justify-content:center;min-height:80vh;padding:24px}
+.gate-card{width:min(400px,100%)}
+.logo-lg{font-family:var(--display);font-size:26px;color:var(--brass-soft);text-align:center}
+.logo-lg b{color:var(--chalk);font-weight:400}
+.sub{color:var(--muted);font-size:14px;text-align:center;margin:10px 0 18px;line-height:1.5}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+
+#app{display:none}
+#app.on{display:block}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.kpi .v{font-family:var(--mono);font-size:20px;color:var(--brass-soft);margin-top:8px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:6px}
+
+.profile{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:640px){.profile{grid-template-columns:1fr}}
+
+.bcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);margin-bottom:10px}
+.bcard-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.bcard h3{font-size:16px;font-weight:800}
+.bcard .meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px}
+.lines{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.line{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-bottom:1px solid rgba(42,54,48,.7)}
+.line:last-child{border-bottom:none}
+.line .l{color:var(--muted)}
+.line.total{font-weight:800;font-size:15px;padding-top:8px}
+.line.total .l{color:var(--chalk)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.tab{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--card)}
+.tab.on{background:var(--brass);color:#221A0C;border-color:var(--brass)}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="gate-card card">
+    <div class="logo-lg">RACK &amp; <b>RESET</b></div>
+    <p class="sub">Your bookings, bills &amp; reorder shortcuts</p>
+    <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email"></div>
+    <div class="field"><label>Password</label><input id="pass" type="password" autocomplete="current-password"></div>
+    <button class="btn" style="width:100%" id="go">Log in</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" id="gGo">Continue with Google</button>
+    <p class="err" id="err"></p>
+    <p class="sub" style="margin-top:16px;margin-bottom:0"><a href="index.html" style="color:var(--brass-soft)">← Back to booking</a></p>
+  </div>
+</div>
+
+<div id="app">
+  <header class="top">
+    <div class="top-in">
+      <a class="logo" href="index.html">RACK &amp; <b>RESET</b> · Account</a>
+      <div class="top-acts">
+        <nav class="app-nav" id="staffNav" aria-label="Staff areas" hidden>
+          <a href="admin.html">Admin</a>
+          <a href="kitchen.html">Kitchen</a>
+          <a class="on" href="dashboard.html">Account</a>
+          <a href="index.html">Site</a>
+        </nav>
+        <a class="btn ghost tiny" href="index.html#book">Book again</a>
+        <button class="btn ghost tiny" id="out">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <span class="eyebrow">Lifetime totals</span>
+    <div class="kpis">
+      <div class="card kpi"><div class="k">Visits</div><div class="v" id="kVisits">0</div></div>
+      <div class="card kpi"><div class="k">Spend</div><div class="v" id="kSpend">₹0</div></div>
+      <div class="card kpi"><div class="k">Hours</div><div class="v" id="kHours">0</div></div>
+      <div class="card kpi"><div class="k">Food</div><div class="v" id="kFood">₹0</div><div class="s" id="kFav"></div></div>
+      <div class="card kpi"><div class="k">Loyalty</div><div class="v" id="kLoy">0</div><div class="s">free hours</div></div>
+    </div>
+
+    <span class="eyebrow">Profile</span>
+    <div class="card profile">
+      <div class="field"><label>Name</label><input id="pName"></div>
+      <div class="field"><label>Phone</label><input id="pPhone" inputmode="tel"></div>
+      <div class="field" style="grid-column:1/-1"><label>Email</label><input id="pEmail" disabled></div>
+      <div class="field" style="grid-column:1/-1">
+        <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="pSms" checked> SMS updates (when enabled)</label>
+        <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="pWa" checked> WhatsApp updates (when enabled)</label>
+      </div>
+      <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn tiny" id="pSave">Save profile</button>
+        <span class="muted" id="pHint" style="align-self:center;font-size:12.5px"></span>
+      </div>
+    </div>
+
+    <span class="eyebrow">Bookings</span>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="upcoming">Upcoming</button>
+      <button class="tab" data-tab="past">Past</button>
+      <button class="tab" data-tab="cancelled">Cancelled</button>
+    </div>
+    <div id="list"><p class="empty">Loading…</p></div>
+  </main>
+</div>
+
+<script type="module">
+import {
+  firebaseConfig, todayStr, fmtH, inr, esc, pad,
+  syncCustomerProfile, cancelBooking, canCancelBooking, billLinesFromBooking,
+  getUserRole, isAdminEmail, ensureUserDirectory,
+} from "./club147.js";
+
+const appM = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+const app = appM.initializeApp(firebaseConfig);
+const auth = A.getAuth(app);
+const db = F.getFirestore(app);
+const $ = (id) => document.getElementById(id);
+
+let user = null;
+let TAB = "upcoming";
+let BOOKINGS = [];
+let ORDERS_BY_BOOKING = {};
+let PROFILE = null;
+
+function dateLabel(iso) {
+  if (iso === todayStr()) return "Today";
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+}
+
+function endMoment(b) {
+  const [y, m, d] = String(b.date || "").split("-").map(Number);
+  const end = new Date(y, m - 1, d, 0, 0, 0);
+  const h = Number(b.startH || 0) + Number(b.hours || 0);
+  end.setHours(Math.floor(h % 24), Math.round((h % 1) * 60), 0, 0);
+  if (h >= 24) end.setDate(end.getDate() + Math.floor(h / 24));
+  return end;
+}
+
+function bucket(b) {
+  if (b.status === "cancelled") return "cancelled";
+  const now = new Date();
+  if (endMoment(b) >= now && b.status === "confirmed") return "upcoming";
+  return "past";
+}
+
+async function loadOrdersFor(bookings) {
+  ORDERS_BY_BOOKING = {};
+  const ids = bookings.map((b) => b.id).filter(Boolean);
+  if (!ids.length) return;
+  const { collection, query, where, getDocs } = F;
+  // Firestore 'in' max 30 — chunk
+  for (let i = 0; i < ids.length; i += 30) {
+    const chunk = ids.slice(i, i + 30);
+    try {
+      const snap = await getDocs(query(collection(db, "orders"), where("bookingId", "in", chunk)));
+      snap.docs.forEach((d) => {
+        const o = { id: d.id, ...d.data() };
+        (ORDERS_BY_BOOKING[o.bookingId] ||= []).push(o);
+      });
+    } catch (_) {
+      /* index / empty */
+    }
+  }
+}
+
+function renderProfile() {
+  const p = PROFILE || {};
+  $("kVisits").textContent = String(p.visits || 0);
+  $("kSpend").textContent = inr(p.totalSpend || 0);
+  $("kHours").textContent = String(Math.round((p.totalHours || 0) * 10) / 10);
+  $("kFood").textContent = inr(p.foodSpend || 0);
+  $("kFav").textContent = p.favouriteItem ? `Fav · ${p.favouriteItem}` : (p.favouriteResourceId ? `Fav · ${p.favouriteResourceId}` : "");
+  if ($("kLoy")) $("kLoy").textContent = String(p.loyaltyCredits || 0);
+  $("pName").value = p.name || user?.displayName || "";
+  $("pPhone").value = p.phone || "";
+  $("pEmail").value = p.email || user?.email || "";
+  if ($("pSms")) $("pSms").checked = p.notifySms !== false;
+  if ($("pWa")) $("pWa").checked = p.notifyWhatsApp !== false;
+}
+
+function rebookUrl(b) {
+  const q = new URLSearchParams();
+  if (b.resourceId) q.set("rebook", b.resourceId);
+  else if (b.table) q.set("rebookName", b.table);
+  if (b.hours) q.set("hours", String(b.hours));
+  if (b.guests) q.set("guests", String(b.guests));
+  return `index.html?${q.toString()}#book`;
+}
+
+function cardHtml(b) {
+  const orders = ORDERS_BY_BOOKING[b.id] || [];
+  const bill = billLinesFromBooking(b, orders);
+  const cancelOk = canCancelBooking(b);
+  const gBit = b.guests ? ` · ${b.guests} guests` : "";
+  return `<article class="bcard" data-id="${esc(b.id)}">
+    <div class="bcard-h">
+      <div>
+        <h3>${esc(b.table || b.resource || "Table")}${gBit}</h3>
+        <div class="meta"><span class="num">${esc(b.code || "")}</span> · ${dateLabel(b.date)}, ${fmtH(b.startH)}–${fmtH(b.startH + b.hours)}</div>
+      </div>
+      <span class="status ${b.status === "confirmed" ? "ok" : b.status === "cancelled" ? "bad" : "warn"}">${(b.status || "").toUpperCase()}</span>
+    </div>
+    <div class="lines">
+      ${bill.lines.map((l) => `<div class="line"><span class="l">${l.qty > 1 ? `${l.qty}× ` : ""}${esc(l.label)}</span><span class="num">${inr(l.amount)}</span></div>`).join("")}
+      <div class="line total"><span class="l">Total · ${b.payMethod === "venue" ? "pay at venue" : esc(b.payMethod || "—")}${b.paid || b.payMethod === "online" ? " · PAID" : " · unpaid"}${b.refundStatus ? ` · ${esc(b.refundStatus)}` : ""}</span><span class="num">${inr(bill.total)}</span></div>
+    </div>
+    <div class="acts">
+      <a class="btn tiny brass" href="${rebookUrl(b)}">Rebook</a>
+      <a class="btn tiny ghost" href="print.html?booking=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">Receipt</a>
+      ${cancelOk ? `<button class="btn tiny stop" data-cancel="${esc(b.id)}">Cancel</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function renderList() {
+  const list = BOOKINGS.filter((b) => bucket(b) === TAB)
+    .sort((a, b) => (a.date === b.date ? a.startH - b.startH : a.date < b.date ? (TAB === "upcoming" ? -1 : 1) : (TAB === "upcoming" ? 1 : -1)));
+  if (TAB === "upcoming") list.sort((a, b) => (a.date === b.date ? a.startH - b.startH : a.date < b.date ? -1 : 1));
+  else list.sort((a, b) => (a.date === b.date ? b.startH - a.startH : a.date < b.date ? 1 : -1));
+
+  $("list").innerHTML = list.length
+    ? list.map(cardHtml).join("")
+    : `<p class="empty">${TAB === "upcoming" ? "No upcoming bookings — " : "Nothing here yet — "}<a href="index.html#book" style="color:var(--brass-soft)">book a table</a>.</p>`;
+}
+
+async function refresh() {
+  if (!user) return;
+  const { collection, query, where, getDocs, orderBy } = F;
+  let snap;
+  try {
+    snap = await getDocs(query(collection(db, "bookings"), where("uid", "==", user.uid), orderBy("date", "desc")));
+  } catch (_) {
+    snap = await getDocs(query(collection(db, "bookings"), where("uid", "==", user.uid)));
+  }
+  BOOKINGS = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  await loadOrdersFor(BOOKINGS);
+  PROFILE = await syncCustomerProfile(db, F, user.uid, {
+    email: user.email || "",
+    name: user.displayName || "",
+  });
+  renderProfile();
+  renderList();
+}
+
+function enter() {
+  $("gate").hidden = true;
+  $("app").classList.add("on");
+  refresh().catch((e) => {
+    $("list").innerHTML = `<p class="empty">Couldn’t load bookings: ${esc(e.message)}</p>`;
+  });
+}
+
+A.onAuthStateChanged(auth, async (u) => {
+  user = u;
+  if (u) {
+    enter();
+    try {
+      await ensureUserDirectory(db, F, u);
+      const role = await getUserRole(db, F, u.uid, u.email);
+      const nav = $("staffNav");
+      if (nav && (isAdminEmail(u.email) || role === "admin" || role === "staff")) {
+        nav.hidden = false;
+        // Admin page is email-allowlist only
+        if (!isAdminEmail(u.email) && role !== "admin") {
+          const adminLink = nav.querySelector('a[href="admin.html"]');
+          if (adminLink) adminLink.hidden = true;
+        }
+      }
+    } catch (_) {}
+  } else {
+    $("gate").hidden = false;
+    $("app").classList.remove("on");
+    if ($("staffNav")) $("staffNav").hidden = true;
+  }
+});
+
+$("go").onclick = async () => {
+  const err = $("err");
+  err.classList.remove("on");
+  try {
+    await A.signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
+  } catch (e) {
+    err.textContent = e.message.replace("Firebase: ", "");
+    err.classList.add("on");
+  }
+};
+$("gGo").onclick = async () => {
+  const err = $("err");
+  err.classList.remove("on");
+  try {
+    await A.signInWithPopup(auth, new A.GoogleAuthProvider());
+  } catch (e) {
+    err.textContent = e.message.replace("Firebase: ", "");
+    err.classList.add("on");
+  }
+};
+$("out").onclick = () => A.signOut(auth);
+
+$("tabs").onclick = (e) => {
+  const t = e.target.closest(".tab");
+  if (!t) return;
+  TAB = t.dataset.tab;
+  [...$("tabs").children].forEach((x) => x.classList.toggle("on", x === t));
+  renderList();
+};
+
+$("list").onclick = async (e) => {
+  const btn = e.target.closest("[data-cancel]");
+  if (!btn) return;
+  const id = btn.dataset.cancel;
+  const b = BOOKINGS.find((x) => x.id === id);
+  if (!b || !canCancelBooking(b)) return;
+  if (!confirm(`Cancel ${b.code || "this booking"}?\nFree cancellation up to 2 hours before start.`)) return;
+  btn.disabled = true;
+  try {
+    await cancelBooking(db, F, id, "customer");
+    await refresh();
+  } catch (err) {
+    alert(err.message || String(err));
+    btn.disabled = false;
+  }
+};
+
+$("pSave").onclick = async () => {
+  const { doc, setDoc } = F;
+  $("pHint").textContent = "Saving…";
+  try {
+    await setDoc(
+      doc(db, "customers", user.uid),
+      {
+        name: $("pName").value.trim(),
+        phone: $("pPhone").value.replace(/\s+/g, ""),
+        email: user.email || "",
+        notifySms: $("pSms")?.checked !== false,
+        notifyWhatsApp: $("pWa")?.checked !== false,
+      },
+      { merge: true }
+    );
+    $("pHint").textContent = "Saved";
+    PROFILE = {
+      ...(PROFILE || {}),
+      name: $("pName").value.trim(),
+      phone: $("pPhone").value.replace(/\s+/g, ""),
+      notifySms: $("pSms")?.checked !== false,
+      notifyWhatsApp: $("pWa")?.checked !== false,
+    };
+  } catch (e) {
+    $("pHint").textContent = e.message;
+  }
+};
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

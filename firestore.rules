@@ -6,7 +6,11 @@ service cloud.firestore {
       return ['khannyaz1705@gmail.com', '1994chauhan7@gmail.com'];
     }
     function isAdmin() {
-      return request.auth != null && request.auth.token.email in admins();
+      return request.auth != null && (
+        request.auth.token.email in admins() ||
+        (exists(/databases/$(database)/documents/roles/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin')
+      );
     }
     function roleIs(r) {
       return request.auth != null &&
@@ -32,21 +36,31 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
     }
     match /bookings/{id} {
-      allow create: if (request.auth != null &&
-                        request.resource.data.uid == request.auth.uid) || isStaff();
+      allow create: if isStaff() ||
+        (request.auth != null &&
+         request.resource.data.uid == request.auth.uid &&
+         !(exists(/databases/$(database)/documents/customers/$(request.auth.uid)) &&
+           get(/databases/$(database)/documents/customers/$(request.auth.uid)).data.banned == true));
       allow read:   if request.auth != null &&
                     (resource.data.uid == request.auth.uid || isStaff());
       allow update: if isStaff() ||
         (request.auth != null && resource.data.uid == request.auth.uid &&
          request.resource.data.diff(resource.data)
            .affectedKeys().hasOnly(['status', 'cancelledAt', 'cancelReason']) &&
-         request.resource.data.status == 'cancelled');
+         request.resource.data.status == 'cancelled') ||
+        (request.auth != null && resource.data.uid == request.auth.uid &&
+         request.resource.data.diff(resource.data)
+           .affectedKeys().hasOnly(['foodAmt', 'gst', 'total', 'food']));
       allow delete: if isAdmin();
     }
     match /slots/{id} {
       allow read: if true;
       allow create: if request.auth != null;
-      allow update, delete: if isStaff();
+      allow update, delete: if isStaff() ||
+        // customer frees their slot on cancel (slot id == booking id)
+        (request.auth != null &&
+         exists(/databases/$(database)/documents/bookings/$(id)) &&
+         get(/databases/$(database)/documents/bookings/$(id)).data.uid == request.auth.uid);
     }
     match /orders/{id} {
       allow create: if request.auth != null;
@@ -54,19 +68,37 @@ service cloud.firestore {
                     (request.auth != null && resource.data.uid == request.auth.uid);
       allow update: if isStaff() ||
         (isKitchen() && request.resource.data.diff(resource.data)
-                          .affectedKeys().hasOnly(['status', 'readyAt', 'servedAt']));
+                          .affectedKeys().hasOnly(['status', 'readyAt', 'servedAt', 'prepAt']));
       allow delete: if isAdmin();
     }
     match /customers/{uid} {
       allow read:  if isStaff() || (request.auth != null && request.auth.uid == uid);
-      allow write: if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow create: if isStaff() || (request.auth != null && request.auth.uid == uid);
+      allow update: if isStaff() ||
+        (request.auth != null && request.auth.uid == uid &&
+         (!request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['notes', 'banned', 'loyaltyCredits', 'membership'])));
+      allow delete: if isAdmin();
     }
     match /roles/{uid} {
-      allow read:  if request.auth != null && (request.auth.uid == uid || isStaff());
-      allow write: if isAdmin();
+      // Admins manage the full directory; users can read their own role
+      allow read:  if isAdmin() ||
+                   (request.auth != null && request.auth.uid == uid) ||
+                   isStaff();
+      allow create, update, delete: if isAdmin();
     }
     match /counters/{id} {
       allow read, write: if request.auth != null;
+    }
+    match /settings/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+    match /expenses/{id} {
+      allow read, write: if isStaff();
+    }
+    match /shifts/{id} {
+      allow read, write: if isStaff();
     }
   }
 }

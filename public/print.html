@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt — Rack &amp; Reset Gaming</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=Spline+Sans+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chalk:#1a1a1a;--muted:#555;--line:#ccc;--brass:#8a6a2e;
+  --display:'Young Serif',serif;--ui:'Schibsted Grotesk',system-ui,sans-serif;--mono:'Spline Sans Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);background:#f4f1ea;color:var(--chalk);min-height:100vh;padding:24px}
+.toolbar{max-width:640px;margin:0 auto 16px;display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:13px;padding:10px 14px;border-radius:10px;border:1px solid #bbb;background:#fff;cursor:pointer;color:inherit;text-decoration:none}
+.sheet{
+  max-width:420px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:4px;
+  padding:28px 24px;box-shadow:0 8px 30px rgba(0,0,0,.06)
+}
+.sheet.wide{max-width:640px}
+.brand{font-family:var(--display);font-size:22px;text-align:center;color:var(--brass)}
+.brand b{color:var(--chalk);font-weight:400}
+.addr{text-align:center;font-size:11.5px;color:var(--muted);line-height:1.55;margin:10px 0 18px}
+.hr{border:none;border-top:1px dashed var(--line);margin:14px 0}
+.h{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0}
+.row .m{color:var(--muted)}
+.row.total{font-weight:800;font-size:16px;padding-top:8px}
+.num{font-family:var(--mono)}
+.foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:18px;line-height:1.5}
+.err{max-width:420px;margin:40px auto;color:#a33;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td.num,th.num{text-align:right}
+@media print{
+  body{background:#fff;padding:0}
+  .toolbar{display:none}
+  .sheet{box-shadow:none;border:none;max-width:100%;border-radius:0}
+}
+/* 58mm thermal roll */
+@media print and (max-width: 80mm) {
+  .sheet,.sheet.wide{max-width:58mm;padding:4mm;font-size:11px}
+  .brand{font-size:14px}
+  table{font-size:10px}
+}
+body.thermal .sheet,body.thermal .sheet.wide{
+  max-width:58mm;padding:8px;box-shadow:none;border:1px dashed #999
+}
+body.thermal .toolbar .btn:first-child{background:#111;color:#fff}
+
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn" onclick="window.print()">Print</button>
+  <button class="btn" onclick="document.body.classList.toggle('thermal')">58mm preview</button>
+  <a class="btn" href="admin.html">Admin</a>
+  <a class="btn" href="dashboard.html">My account</a>
+  <a class="btn" href="index.html">Site</a>
+</div>
+<div id="out" class="err">Loading…</div>
+
+<script type="module">
+import {
+  firebaseConfig, fmtH, inr, esc, billLinesFromBooking, isAdminEmail, todayStr, getUserRole,
+} from "./club147.js";
+
+const params = new URLSearchParams(location.search);
+const report = params.get("report");
+const bookingId = params.get("booking");
+const out = document.getElementById("out");
+
+const appM = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+const app = appM.initializeApp(firebaseConfig);
+const auth = A.getAuth(app);
+const db = F.getFirestore(app);
+
+function waitAuth() {
+  return new Promise((resolve) => {
+    const unsub = A.onAuthStateChanged(auth, (u) => { unsub(); resolve(u); });
+  });
+}
+
+function foodAmt(b) {
+  if (typeof b.foodAmt === "number") return b.foodAmt;
+  return (b.food || []).reduce((a, x) => a + (x.qty || 0) * (x.price || 0), 0);
+}
+function tableAmt(b) {
+  if (typeof b.tableAmt === "number") return b.tableAmt;
+  return Math.max(0, (b.total || 0) - foodAmt(b) - (b.gst || 0));
+}
+function active(b) {
+  return b.status !== "cancelled" && b.status !== "noshow";
+}
+
+const user = await waitAuth();
+if (!user) {
+  out.innerHTML = `Please <a href="admin.html">log in</a> to view this document.`;
+  throw new Error("auth");
+}
+
+const role = await getUserRole(db, F, user.uid, user.email);
+const isStaffUser = role === "admin" || role === "staff" || isAdminEmail(user.email);
+
+const { doc, getDoc, collection, query, where, getDocs, orderBy, limit } = F;
+
+/* ---------- Day closing report (staff) ---------- */
+if (report === "day") {
+  if (!isStaffUser) {
+    out.textContent = "Day closing is for owner/staff accounts.";
+    throw new Error("forbidden");
+  }
+  const date = params.get("date") || todayStr();
+  const snap = await getDocs(query(collection(db, "bookings"), where("date", "==", date)));
+  const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const live = rows.filter(active);
+  const cancelled = rows.filter((b) => b.status === "cancelled");
+  const noshow = rows.filter((b) => b.status === "noshow");
+  const table = live.reduce((a, b) => a + tableAmt(b), 0);
+  const food = live.reduce((a, b) => a + foodAmt(b), 0);
+  const gst = live.reduce((a, b) => a + (b.gst || 0), 0);
+  const disc = live.reduce((a, b) => a + (b.discount || 0), 0);
+  const hrs = live.reduce((a, b) => a + (b.hours || 0), 0);
+  const venue = live.filter((b) => (b.payMethod || "venue") === "venue").reduce((a, b) => a + (b.total || 0), 0);
+  const online = live.filter((b) => b.payMethod === "online").reduce((a, b) => a + (b.total || 0), 0);
+
+  out.className = "sheet wide";
+  out.innerHTML = `
+    <div class="brand">RACK &amp; <b>RESET</b></div>
+    <div class="addr">Daily closing report · ${esc(date)}<br>Shop No 2, Sector 86, Faridabad · +91 78383 29347</div>
+    <div class="h">Summary</div>
+    <div class="row"><span class="m">Sessions</span><span class="num">${live.length}</span></div>
+    <div class="row"><span class="m">Hours sold</span><span class="num">${Math.round(hrs * 10) / 10}</span></div>
+    <div class="row"><span class="m">Table / lounge</span><span class="num">${inr(table)}</span></div>
+    <div class="row"><span class="m">Food</span><span class="num">${inr(food)}</span></div>
+    <div class="row"><span class="m">GST (food 5%)</span><span class="num">${inr(gst)}</span></div>
+    <div class="row"><span class="m">Discounts</span><span class="num">${inr(disc)}</span></div>
+    <div class="row total"><span>Revenue</span><span class="num">${inr(table + food + gst)}</span></div>
+    <hr class="hr">
+    <div class="h">Payments</div>
+    <div class="row"><span class="m">Pay at venue</span><span class="num">${inr(venue)}</span></div>
+    <div class="row"><span class="m">Online</span><span class="num">${inr(online)}</span></div>
+    <div class="row"><span class="m">Cancelled / no-show</span><span class="num">${cancelled.length} / ${noshow.length}</span></div>
+    <hr class="hr">
+    <div class="h">Sessions</div>
+    <table>
+      <thead><tr><th>Code</th><th>Guest</th><th>Resource</th><th>Time</th><th class="num">Total</th><th>Status</th></tr></thead>
+      <tbody>
+        ${rows.sort((a,b)=>a.startH-b.startH).map(b=>`<tr>
+          <td class="num">${esc(b.code||"")}</td>
+          <td>${esc(b.name||"")}</td>
+          <td>${esc(b.table||b.resource||"")}</td>
+          <td>${fmtH(b.startH)}–${fmtH(b.startH+b.hours)}</td>
+          <td class="num">${inr(b.total||0)}</td>
+          <td>${esc(b.status||"")}</td>
+        </tr>`).join("") || `<tr><td colspan="6">No bookings</td></tr>`}
+      </tbody>
+    </table>
+    <div class="foot">Generated ${new Date().toLocaleString("en-IN")} · ${esc(user.email||"")}</div>
+  `;
+  document.title = `Closing ${date} — Rack & Reset`;
+}
+
+/* ---------- GST summary (staff) ---------- */
+else if (report === "gst") {
+  if (!isStaffUser) {
+    out.textContent = "GST summary is for owner/staff accounts.";
+    throw new Error("forbidden");
+  }
+  const from = params.get("from") || todayStr();
+  const to = params.get("to") || todayStr();
+  const snap = await getDocs(query(collection(db, "bookings"), orderBy("date", "desc"), limit(800)));
+  const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    .filter((b) => b.date >= from && b.date <= to && active(b));
+  const food = rows.reduce((a, b) => a + foodAmt(b), 0);
+  const gst = rows.reduce((a, b) => a + (b.gst || Math.round(foodAmt(b) * 0.05)), 0);
+  const table = rows.reduce((a, b) => a + tableAmt(b), 0);
+
+  out.className = "sheet wide";
+  out.innerHTML = `
+    <div class="brand">RACK &amp; <b>RESET</b></div>
+    <div class="addr">GST summary · ${esc(from)} → ${esc(to)}<br>Food GST at 5% · for filing aid (verify with your CA)</div>
+    <div class="row"><span class="m">Bookings in range</span><span class="num">${rows.length}</span></div>
+    <div class="row"><span class="m">Taxable food value</span><span class="num">${inr(food)}</span></div>
+    <div class="row total"><span>GST 5%</span><span class="num">${inr(gst)}</span></div>
+    <div class="row"><span class="m">Non-GST table fees</span><span class="num">${inr(table)}</span></div>
+    <hr class="hr">
+    <table>
+      <thead><tr><th>Date</th><th>Code</th><th class="num">Food</th><th class="num">GST</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        ${rows.sort((a,b)=>a.date===b.date?a.startH-b.startH:a.date<b.date?-1:1).map(b=>{
+          const f=foodAmt(b), g=b.gst||Math.round(f*0.05);
+          return `<tr><td>${esc(b.date)}</td><td class="num">${esc(b.code||"")}</td><td class="num">${inr(f)}</td><td class="num">${inr(g)}</td><td class="num">${inr(b.total||0)}</td></tr>`;
+        }).join("") || `<tr><td colspan="5">No rows</td></tr>`}
+      </tbody>
+    </table>
+    <div class="foot">Generated ${new Date().toLocaleString("en-IN")} · ${esc(user.email||"")}</div>
+  `;
+  document.title = `GST ${from}–${to} — Rack & Reset`;
+}
+
+/* ---------- Single booking receipt ---------- */
+else {
+  if (!bookingId) {
+    out.textContent = "Missing booking id. Open a receipt from My account or Admin.";
+    throw new Error("no booking");
+  }
+  const snap = await getDoc(doc(db, "bookings", bookingId));
+  if (!snap.exists()) {
+    out.textContent = "Booking not found.";
+    throw new Error("missing");
+  }
+  const b = { id: snap.id, ...snap.data() };
+  if (b.uid !== user.uid && !isStaffUser) {
+    out.textContent = "This receipt belongs to another account.";
+    throw new Error("forbidden");
+  }
+
+  let orders = [];
+  try {
+    const os = await getDocs(query(collection(db, "orders"), where("bookingId", "==", bookingId)));
+    orders = os.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (_) {}
+
+  const bill = billLinesFromBooking(b, orders);
+  const gBit = b.guests ? ` · ${b.guests} guests` : "";
+
+  out.className = "sheet";
+  out.innerHTML = `
+    <div class="brand">RACK &amp; <b>RESET</b></div>
+    <div class="addr">
+      Shop No 2, First Floor, Sai Dham Marg<br>
+      Tigaon Road, Sector 86, Faridabad 121007<br>
+      +91 78383 29347 · tedberry-1.web.app
+    </div>
+    <div class="h">Booking</div>
+    <div class="row"><span class="m">Code</span><span class="num">${esc(b.code || "")}</span></div>
+    <div class="row"><span class="m">Guest</span><span>${esc(b.name || "—")}</span></div>
+    <div class="row"><span class="m">When</span><span>${esc(b.date)} · ${fmtH(b.startH)}–${fmtH(b.startH + b.hours)}</span></div>
+    <div class="row"><span class="m">Resource</span><span>${esc(b.table || b.resource || "")}${gBit}</span></div>
+    <div class="row"><span class="m">Status</span><span>${esc((b.status || "").toUpperCase())}</span></div>
+    <hr class="hr">
+    <div class="h">Bill</div>
+    ${bill.lines.map((l) => `
+      <div class="row">
+        <span>${l.qty > 1 ? `${l.qty}× ` : ""}${esc(l.label)}</span>
+        <span class="num">${inr(l.amount)}</span>
+      </div>`).join("")}
+    <hr class="hr">
+    <div class="row total"><span>Total</span><span class="num">${inr(bill.total)}</span></div>
+    <div class="row"><span class="m">Payment</span><span>${b.payMethod === "venue" ? "Pay at venue" : esc(b.payMethod || "—")}</span></div>
+    ${orders.length ? `<div class="row"><span class="m">KOTs</span><span class="num">${orders.map((o) => "#" + (o.kot || "—")).join(", ")}</span></div>` : ""}
+    <div class="foot">Thank you for playing at Rack &amp; Reset Gaming.<br>Open daily 10 AM – 2 AM</div>
+  `;
+  document.title = `Receipt ${b.code || ""} — Rack & Reset`;
+}
+</script>
+</body>
+</html>

@@ -9,6 +9,11 @@
 <meta name="author" content="Rack &amp; Reset Gaming">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0B100D">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rack &amp; Reset">
 <meta name="geo.region" content="IN-HR">
 <meta name="geo.placename" content="Faridabad">
 <link rel="canonical" href="https://tedberry-1.web.app/">
@@ -107,6 +112,19 @@ a{color:inherit;text-decoration:none}
 .demo{display:none;background:rgba(216,155,61,.12);border-bottom:1px solid rgba(216,155,61,.4);color:var(--brass-soft);
   font-size:12.5px;text-align:center;padding:8px 14px;line-height:1.5}
 .demo.on{display:block}
+
+/* live order status (Phase 3) */
+.order-banner{display:none;position:sticky;top:0;z-index:45;background:linear-gradient(180deg,#1a3a28,#14241b);border-bottom:1px solid rgba(87,184,127,.45);padding:12px 18px;text-align:center}
+.order-banner.on{display:block}
+.order-banner.ready{background:linear-gradient(180deg,#3a2e12,#241c0e);border-bottom-color:rgba(216,155,61,.55);animation:obpulse 1.6s ease infinite}
+@keyframes obpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.order-banner .ob-title{font-weight:800;font-size:15px}
+.order-banner .ob-sub{color:var(--muted);font-size:12.5px;margin-top:4px;font-family:var(--mono)}
+.order-banner .ob-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.order-banner .ob-pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;background:rgba(0,0,0,.2)}
+.order-banner .ob-pill.ready{border-color:var(--brass);color:var(--brass-soft)}
+.order-banner .ob-pill.preparing{border-color:rgba(216,155,61,.5);color:#D89B3D}
+.order-banner .ob-pill.placed{border-color:rgba(147,164,152,.4);color:var(--muted)}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:40;background:rgba(11,16,13,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -323,6 +341,12 @@ footer a{text-decoration:underline;text-underline-offset:3px}
   <b>Preview mode.</b> Firebase isn't connected yet — logins and bookings are simulated. Paste your Firebase config (see setup guide) to go live.
 </div>
 
+<div class="order-banner" id="orderBanner" role="status" aria-live="polite">
+  <div class="ob-title" id="obTitle">Kitchen is working on your order</div>
+  <div class="ob-sub" id="obSub"></div>
+  <div class="ob-list" id="obList"></div>
+</div>
+
 <nav class="nav" aria-label="Primary">
   <div class="nav-in">
     <a class="logo" href="#top">RACK &amp; <b>RESET</b></a>
@@ -487,11 +511,25 @@ footer a{text-decoration:underline;text-underline-offset:3px}
         <span itemprop="postalCode">121007</span><br><br>
         Call / book: <a href="tel:+917838329347" class="num" itemprop="telephone">+91 78383 29347</a><br><br>
         <a href="https://maps.google.com/?q=Shop+No+2+Sai+Dham+Marg+Tigaon+Road+Sector+86+Faridabad+121007" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><br><br>
-        <a href="admin.html">Owner login →</a> · <button id="myBk" style="text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:13.5px">My bookings</button>
+        <a href="admin.html">Owner login →</a> · <a href="dashboard.html" style="text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:13.5px">My account</a> · <button id="myBk" style="text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:13.5px">Quick bookings</button>
       </p>
     </div>
   </div>
 </footer>
+
+
+<!-- order while playing -->
+<div class="overlay" id="owpOv">
+  <div class="modal" style="max-width:420px">
+    <button class="x" data-close="owpOv" aria-label="Close">✕</button>
+    <h3>Order to your table</h3>
+    <p class="sub" id="owpTarget" style="margin:8px 0 14px">Detecting your active booking…</p>
+    <div id="owpCart" class="card" style="margin-bottom:12px"><p class="empty">Add items from the menu first, then open this.</p></div>
+    <button class="btn brass" style="width:100%" id="owpGo">Send to kitchen</button>
+    <p class="err" id="owpErr"></p>
+    <p class="fineprint" style="margin-top:10px">Uses your cart · ticket goes to the kitchen queue with your table name.</p>
+  </div>
+</div>
 
 <!-- cart fab + drawer -->
 <button class="fab" id="fab"><span id="fabTxt">0 items · ₹0</span> · View</button>
@@ -549,6 +587,8 @@ footer a{text-decoration:underline;text-underline-offset:3px}
     <p class="sub">Show this code at the counter — we'll rack up for you.</p>
     <div class="code" id="okCode">RR-0000</div>
     <p class="sub" id="okDeets" style="margin-bottom:14px"></p>
+    <a class="btn ghost" style="width:100%;margin-bottom:8px;display:none" id="okReceipt" href="#" target="_blank" rel="noopener">View receipt</a>
+    <a class="btn ghost" style="width:100%;margin-bottom:8px" href="dashboard.html">My account</a>
     <button class="btn" style="width:100%" data-close="okOv">Done</button>
   </div>
 </div>
@@ -563,30 +603,24 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 </div>
 
 <script type="module">
+import {
+  firebaseConfig,
+  FALLBACK_RESOURCES, FALLBACK_RATE_RULES,
+  loadResources, loadRateRules, tableCharge as sharedTableCharge,
+  activeResources, isLounge, thumbType, normalizeResource,
+  CLOSE_H as SHARED_CLOSE_H, LAST_START as SHARED_LAST_START,
+  todayStr as sharedTodayStr, fmtH as sharedFmtH, inr as sharedInr, pad as sharedPad, esc as sharedEsc,
+  createOrder, cartToOrderItems, upsertCustomerFromBooking, ensureUserDirectory
+} from "./club147.js";
+
 /* ================================================================
    FIREBASE CONFIG — paste yours here (Firebase console → Project
    settings → Your apps → SDK setup). Until then, the site runs in
    preview mode with simulated data.
 ================================================================ */
-const firebaseConfig = {
-  apiKey: "AIzaSyDAJ2WgIaGF0d2VxawtAOxTI-h2oYEALGE",
-  authDomain: "tedberry-1.firebaseapp.com",
-  projectId: "tedberry-1",
-  storageBucket: "tedberry-1.firebasestorage.app",
-  messagingSenderId: "204715430302",
-  appId: "1:204715430302:web:9af2547d68e4d134a7c68f"
-};
-
 /* ---------------- data ---------------- */
-const TABLES=[
-  {name:"Snooker · Table 1",rate:300,type:"snooker",meta:"12 ft · full size",cta:"Book this table"},
-  {name:"Pool · Table 1",rate:200,type:"pool",meta:"8 ft · Aramith set",cta:"Book this table"},
-  {name:"Pool · Table 2",rate:200,type:"pool",meta:"8 ft · Aramith set",cta:"Book this table"},
-  {name:"PlayStation · Station 1",rate:150,type:"ps",meta:"PS5 · dual sense",cta:"Book this station"},
-  {name:"PlayStation · Station 2",rate:150,type:"ps",meta:"PS5 · dual sense",cta:"Book this station"},
-  {name:"Atmosphere · Lounge 1",rate:200,type:"atmosphere",meta:"Group table · Wi‑Fi · service",cta:"Book lounge",maxGuests:8,minGuests:2},
-  {name:"Atmosphere · Lounge 2",rate:200,type:"atmosphere",meta:"Group table · Wi‑Fi · service",cta:"Book lounge",maxGuests:8,minGuests:2},
-];
+let TABLES = FALLBACK_RESOURCES.map(r => normalizeResource(r.id, r));
+let RATE_RULES = FALLBACK_RATE_RULES.map(r => ({...r}));
 const CATS=[["appetizers","Appetizers"],["indian","Indian Rice Bowls"],["mexican","Mexican Bowls"],["asian","Asian Bowls"],["desserts","Desserts"],["beverages","Beverages"]];
 const ICON={appetizers:"ic-momo",indian:"ic-bowl",mexican:"ic-mex",asian:"ic-asia",desserts:"ic-cake",beverages:"ic-glass"};
 let MENU=[
@@ -612,8 +646,8 @@ const pad=n=>String(n).padStart(2,"0");
 const fmtH=h=>{const m=(h%1)*60,hh=Math.floor(h)%24,ap=hh>=12?"pm":"am",d=hh%12||12;return d+(m?":30":":00")+" "+ap};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 /* Last start is 1 am (hour 25). Club closes 2 am. After 1 am local, today's late slots are gone — default to next calendar day once past close window is handled by date rollover; after 1am same evening use tomorrow only if still before midnight... */
-const CLOSE_H=26; /* 2:00 AM */
-const LAST_START=25; /* 1:00 AM */
+const CLOSE_H=SHARED_CLOSE_H;
+const LAST_START=SHARED_LAST_START;
 const defaultBookDate=()=>{
   const now=new Date(), nowH=now.getHours()+now.getMinutes()/60;
   /* If every start today is past (last start already gone) */
@@ -642,7 +676,7 @@ async function initFB(){
     try{
       const appM=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
       const A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-      const F=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js");
+      const F=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
       const app=appM.initializeApp(firebaseConfig);
       fb={A,F,auth:A.getAuth(app),db:F.getFirestore(app)};
       A.onAuthStateChanged(fb.auth,u=>setUser(u));
@@ -663,23 +697,94 @@ async function dayBookings(table,date){
 async function saveBooking(b){
   if(DEMO){b.id="d"+(demo.bookings.length+1);demo.bookings.push(b);return b;}
   const {collection,addDoc,setDoc,doc,serverTimestamp}=fb.F;
+  const foodItems = b.food || [];
+  // keep foodAmt/gst/total on booking; food array kept as denormalised mirror (Phase 2 safety net)
   b.createdAt=serverTimestamp();
   const ref=await addDoc(collection(fb.db,"bookings"),b);
-  await setDoc(doc(fb.db,"slots",ref.id),{table:b.table,date:b.date,startH:b.startH,hours:b.hours,status:b.status});
+  b.id = ref.id;
+  await setDoc(doc(fb.db,"slots",ref.id),{table:b.table,resource:b.resource||b.table,resourceId:b.resourceId||null,date:b.date,startH:b.startH,hours:b.hours,status:b.status});
+  if(foodItems.length){
+    try{
+      const order = await createOrder(fb.db, fb.F, {
+        bookingId: ref.id,
+        uid: b.uid,
+        resourceId: b.resourceId,
+        resource: b.table,
+        items: cartToOrderItems(foodItems),
+        date: b.date,
+        status: "placed",
+        source: "booking",
+      });
+      b.orderId = order.id;
+      b.kot = order.kot;
+    }catch(e){ console.warn("Order ticket failed (booking still saved)", e); }
+  }
+  try{ await upsertCustomerFromBooking(fb.db, fb.F, b, user); }catch(_){}
   return b;
+}
+let menuUnsub=null, ordersUnsub=null, knownReady=new Set();
+function applyMenuSnap(snap){
+  if(!snap)return;
+  const order=Object.fromEntries(CATS.map(([id],i)=>[id,i]));
+  const items=snap.docs.map(d=>d.data()).filter(m=>m.available!==false)
+    .map(m=>({n:m.name,c:m.cat,pv:m.pv??null,pc:m.pc??null,egg:!!m.egg}))
+    .filter(m=>order[m.c]!==undefined&&(m.pv||m.pc));
+  // live 86: always replace once Firestore menu is connected (even if empty after filter)
+  if(!snap.empty || items.length){
+    MENU=items.sort((a,b)=>(order[a.c]-order[b.c])||a.n.localeCompare(b.n));
+    renderMenu();
+  }
 }
 async function loadMenuDB(){
   if(DEMO||!fb)return;
   try{
-    const {collection,getDocs}=fb.F;
+    const {collection,onSnapshot,getDocs}=fb.F;
+    if(typeof onSnapshot==="function"){
+      if(menuUnsub)menuUnsub();
+      menuUnsub=onSnapshot(collection(fb.db,"menu"),applyMenuSnap,e=>console.warn("Menu live failed",e));
+      return;
+    }
     const snap=await withTimeout(getDocs(collection(fb.db,"menu")),5000,null);
-    if(!snap||snap.empty)return;
-    const order=Object.fromEntries(CATS.map(([id],i)=>[id,i]));
-    const items=snap.docs.map(d=>d.data()).filter(m=>m.available!==false)
-      .map(m=>({n:m.name,c:m.cat,pv:m.pv??null,pc:m.pc??null,egg:!!m.egg}))
-      .filter(m=>order[m.c]!==undefined&&(m.pv||m.pc));
-    if(items.length)MENU=items.sort((a,b)=>(order[a.c]-order[b.c])||a.n.localeCompare(b.n));
+    applyMenuSnap(snap);
   }catch(e){console.warn("Menu load failed — using built-in menu.",e);}
+}
+function renderOrderBanner(list){
+  const ban=$("orderBanner");
+  if(!ban)return;
+  const open=list.filter(o=>["placed","preparing","ready"].includes(o.status));
+  if(!open.length){ban.classList.remove("on","ready");return;}
+  const ready=open.filter(o=>o.status==="ready");
+  ban.classList.add("on");
+  ban.classList.toggle("ready",!!ready.length);
+  $("obTitle").textContent=ready.length
+    ? (ready.length===1?`Your order is ready · KOT #${ready[0].kot||"—"}`:`${ready.length} orders ready for pickup`)
+    : "Kitchen is working on your order";
+  $("obSub").textContent=ready.length
+    ? `Head to ${ready.map(o=>o.resource||"your table").join(" · ")} — staff will bring it over`
+    : open.map(o=>`${o.resource||"Table"} · KOT #${o.kot||"—"} · ${o.status}`).join("  ·  ");
+  $("obList").innerHTML=open.map(o=>{
+    const items=(o.items||[]).slice(0,3).map(i=>`${i.qty}× ${i.name}`).join(", ");
+    return `<span class="ob-pill ${esc(o.status)}">KOT #${o.kot||"—"} · ${(o.status||"").toUpperCase()}${items?` · ${esc(items)}`:""}</span>`;
+  }).join("");
+  for(const o of ready){
+    if(!knownReady.has(o.id)){
+      knownReady.add(o.id);
+      try{
+        if(typeof Notification!=="undefined"&&Notification.permission==="granted")
+          new Notification("Order ready",{body:`KOT #${o.kot} · ${o.resource||"your table"}`});
+      }catch(_){}
+    }
+  }
+}
+function watchMyOrders(){
+  if(ordersUnsub){ordersUnsub();ordersUnsub=null;}
+  const ban=$("orderBanner");
+  if(!user||DEMO||!fb){if(ban)ban.classList.remove("on","ready");return;}
+  const {collection,query,where,onSnapshot}=fb.F;
+  const q=query(collection(fb.db,"orders"),where("uid","==",user.uid),where("date","==",todayStr()));
+  ordersUnsub=onSnapshot(q,snap=>{
+    renderOrderBanner(snap.docs.map(d=>({id:d.id,...d.data()})));
+  },e=>console.warn("Order status watch failed",e));
 }
 async function myBookings(){
   if(DEMO)return demo.bookings.filter(b=>b.uid==="demo");
@@ -695,11 +800,11 @@ function setUser(u){
   $("userChip").classList.toggle("on",!!u);
   $("authBtn").style.display=u?"none":"";
   if(u)$("userChip").textContent="Hi, "+((u.displayName||u.email||"player").split(" ")[0].split("@")[0]);
+  watchMyOrders();
+  if(u && !DEMO && fb) ensureUserDirectory(fb.db, fb.F, u);
 }
 $("authBtn").onclick=()=>openOv("authOv");
-$("userChip").onclick=async()=>{
-  if(confirm("Log out of Rack & Reset Gaming?")){ if(DEMO){demo.user=null;setUser(null);} else await fb.A.signOut(fb.auth); }
-};
+$("userChip").onclick=()=>{ location.href="dashboard.html"; };
 $("tabLogin").onclick=()=>authMode("login");$("tabSignup").onclick=()=>authMode("signup");
 function authMode(m){mode=m;
   $("tabLogin").classList.toggle("on",m==="login");$("tabSignup").classList.toggle("on",m==="signup");
@@ -728,6 +833,7 @@ $("googleGo").onclick=async()=>{
 
 /* ---------------- tables section ---------------- */
 function miniHTML(t,h){
+  t = thumbType(t);
   if(t==="ps"){
     return `<div class="mini ps"><div class="ps-screen" style="height:${h}px"><span class="ps-badge">PS5</span><span class="ps-pad"></span></div></div>`;
   }
@@ -785,7 +891,7 @@ $("menuGrid").onclick=e=>{
   if(e.target.closest(".addbtn")||e.target.closest(".q-plus"))cur++;
   else if(e.target.closest(".q-minus"))cur=Math.max(0,cur-1);
   else return;
-  cur===0?cart.delete(key):cart.set(key,{name:varName(it,v),price:price(it,v),qty:cur});
+  cur===0?cart.delete(key):cart.set(key,{name:varName(it,v),price:price(it,v),qty:cur,cat:it.c||""});
   refreshFoot(cardEl);updateCart();
 };
 function cartTotals(){let n=0,t=0;cart.forEach(c=>{n+=c.qty;t+=c.qty*c.price});return{n,t}}
@@ -810,7 +916,7 @@ const bk={table:0,date:defaultBookDate(),startH:null,hours:2,guests:4};
 $("bkDate").min=todayStr();$("bkDate").value=bk.date;
 $("pickTables").innerHTML=TABLES.map((t,i)=>`
   <button class="pt${i===0?" on":""}" data-t="${i}">${miniHTML(t.type,52)}<b>${t.name}</b><span>${inr(t.rate)}/hr</span></button>`).join("");
-function isAtmosphere(t){return t&&t.type==="atmosphere";}
+function isAtmosphere(t){return isLounge(t);}
 function syncGuestUI(){
   const t=TABLES[bk.table], show=isAtmosphere(t);
   $("guestRow").hidden=!show;
@@ -825,8 +931,8 @@ function syncGuestUI(){
 function pickTable(i){bk.table=i;document.querySelectorAll(".pt").forEach((p,j)=>p.classList.toggle("on",j===i));syncGuestUI();renderSlots();}
 $("pickTables").onclick=e=>{const p=e.target.closest(".pt");if(p)pickTable(+p.dataset.t);};
 $("bkDate").onchange=()=>{bk.date=$("bkDate").value||defaultBookDate();renderSlots();};
-$("durMinus").onclick=()=>{bk.hours=Math.max(1,bk.hours-.5);renderSummary();};
-$("durPlus").onclick=()=>{bk.hours=Math.min(4,bk.hours+.5);renderSummary();};
+$("durMinus").onclick=()=>{const t=TABLES[bk.table];bk.hours=Math.max(t?.minHours||1,bk.hours-.5);renderSummary();};
+$("durPlus").onclick=()=>{const t=TABLES[bk.table];bk.hours=Math.min(t?.maxHours||4,bk.hours+.5);renderSummary();};
 $("guestMinus").onclick=()=>{
   const t=TABLES[bk.table],min=t.minGuests||2;
   bk.guests=Math.max(min,bk.guests-1);syncGuestUI();renderSummary();
@@ -836,13 +942,11 @@ $("guestPlus").onclick=()=>{
   bk.guests=Math.min(max,bk.guests+1);syncGuestUI();renderSummary();
 };
 let dayCache=[];
-function tableCharge(date,startH,hours,rate){
-  if(startH===null)return{amt:rate*hours,disc:0};
-  const wd=new Date(date+"T12:00").getDay(),happy=wd>=1&&wd<=5;
-  let disc=0;
-  for(let k=0;k<hours*2;k++){const h=startH+k*.5;if(happy&&h>=12&&h<16)disc+=rate/2*.2;}
-  disc=Math.round(disc);
-  return{amt:rate*hours-disc,disc};
+function tableCharge(date,startH,hours,rateOrResource){
+  const resource = (rateOrResource && typeof rateOrResource === "object")
+    ? rateOrResource
+    : (TABLES[bk.table] || { rate: rateOrResource });
+  return sharedTableCharge(date, startH, hours, resource, RATE_RULES);
 }
 async function renderSlots(){
   const t=TABLES[bk.table],list=await dayBookings(t.name,bk.date);dayCache=list;
@@ -860,7 +964,7 @@ async function renderSlots(){
 $("slots").onclick=e=>{const s=e.target.closest(".slot");if(!s||s.disabled)return;
   bk.startH=+s.dataset.h;document.querySelectorAll(".slot").forEach(x=>x.classList.toggle("on",x===s));renderSummary();};
 function renderSummary(){
-  const t=TABLES[bk.table],{amt,disc}=tableCharge(bk.date,bk.startH,bk.hours,t.rate);
+  const t=TABLES[bk.table],{amt,disc}=tableCharge(bk.date,bk.startH,bk.hours,t);
   const {t:food}=cartTotals(),gst=Math.round(food*.05);
   $("durVal").textContent=bk.hours+" hr";
   $("sTable").textContent=t.name;
@@ -868,6 +972,8 @@ function renderSummary(){
   $("sWhen").textContent=bk.startH===null?"Pick a start time":`${dateLabel(bk.date)}, ${fmtH(bk.startH)}–${fmtH(bk.startH+bk.hours)}`;
   $("sTableAmt").textContent=inr(t.rate*bk.hours)+` (${bk.hours} × ${inr(t.rate)})`;
   $("sDiscRow").hidden=disc===0;$("sDisc").textContent="−"+inr(disc);
+  const discLab=$("sDiscRow").querySelector(".l");
+  if(discLab) discLab.textContent=(tableCharge(bk.date,bk.startH,bk.hours,t).labels[0]||"Happy hours")+" · discount";
   $("sFoodRow").hidden=$("sGstRow").hidden=food===0;
   $("sFoodAmt").textContent=inr(food);$("sGst").textContent=inr(gst);
   $("sTotal").textContent=inr(amt+food+gst);
@@ -894,14 +1000,22 @@ $("cfGo").onclick=async()=>{
   const phone=$("cfPhone").value.replace(/\s+/g,""),name=$("cfName").value.trim();
   if(!name||phone.length<8){err.textContent="Add your name and a valid phone number.";err.classList.add("on");return;}
   if(bk.startH+bk.hours>CLOSE_H){err.textContent="We close at 2 am — latest finish is 2:00 am.";err.classList.add("on");return;}
+  // banned check
+  if(!DEMO && fb && user){
+    try{
+      const {doc,getDoc}=fb.F;
+      const cs=await getDoc(doc(fb.db,"customers",user.uid));
+      if(cs.exists()&&cs.data().banned){err.textContent="Online booking is paused for this account — please call the venue.";err.classList.add("on");return;}
+    }catch(_){}
+  }
   btn.disabled=true;
   const t=TABLES[bk.table];
   const fresh=await dayBookings(t.name,bk.date);
   if(fresh.some(b=>bk.startH<b.startH+b.hours&&b.startH<bk.startH+bk.hours)){
     err.textContent="Sorry — that slot was just taken. Pick another time.";err.classList.add("on");btn.disabled=false;renderSlots();return;}
-  const {amt,disc}=tableCharge(bk.date,bk.startH,bk.hours,t.rate);
+  const {amt,disc}=tableCharge(bk.date,bk.startH,bk.hours,t);
   const {t:food}=cartTotals(),gst=Math.round(food*.05);
-  const b={uid:user.uid,name,phone,email:user.email||"",table:t.name,type:t.type,rate:t.rate,date:bk.date,startH:bk.startH,hours:bk.hours,
+  const b={uid:user.uid,name,phone,email:user.email||"",table:t.name,resource:t.name,resourceId:t.id||null,type:t.type,rate:t.rate,date:bk.date,startH:bk.startH,hours:bk.hours,
     guests:isAtmosphere(t)?bk.guests:null,
     tableAmt:amt,discount:disc,food:[...cart.values()],foodAmt:food,gst,total:amt+food+gst,
     payMethod:$("cfPay").value,status:"confirmed",code:"RR-"+Math.floor(1000+Math.random()*9000)};
@@ -910,7 +1024,11 @@ $("cfGo").onclick=async()=>{
   closeOv("cfOv");
   $("okCode").textContent=b.code;
   const gBit=b.guests?` · ${b.guests} guests`:"";
-  $("okDeets").textContent=`${b.table}${gBit} · ${dateLabel(b.date)}, ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)} · ${inr(b.total)} (${b.payMethod==="venue"?"pay at venue":"paid online"})`;
+  $("okDeets").textContent=`${b.table}${gBit} · ${dateLabel(b.date)}, ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)} · ${inr(b.total)} (${b.payMethod==="venue"?"pay at venue":"paid online"})${b.kot?` · KOT #${b.kot}`:""}`;
+  if(b.id && $("okReceipt")){
+    $("okReceipt").href="print.html?booking="+encodeURIComponent(b.id);
+    $("okReceipt").style.display="";
+  }
   openOv("okOv");cart.clear();updateCart();renderSlots();
 };
 $("myBk").onclick=async()=>{
@@ -923,6 +1041,104 @@ $("myBk").onclick=async()=>{
   openOv("mbOv");
 };
 
+
+
+/* ---------------- order while playing (Phase 2) ---------------- */
+async function findActiveBooking(){
+  if(!user || DEMO) return null;
+  const {collection,query,where,getDocs}=fb.F;
+  const t = todayStr();
+  const q = query(collection(fb.db,"bookings"), where("uid","==",user.uid), where("date","==",t), where("status","==","confirmed"));
+  const snap = await getDocs(q);
+  const now = new Date();
+  const nowH = now.getHours() + now.getMinutes()/60;
+  const list = snap.docs.map(d=>({id:d.id,...d.data()}));
+  // prefer a booking that covers "now", else soonest today
+  const covering = list.find(b => nowH >= b.startH && nowH < b.startH + b.hours);
+  if(covering) return covering;
+  const upcoming = list.filter(b => b.startH + b.hours > nowH).sort((a,b)=>a.startH-b.startH);
+  return upcoming[0] || list.sort((a,b)=>b.startH-a.startH)[0] || null;
+}
+
+async function openOrderWhilePlaying(){
+  if(!user){ openOv("authOv"); return; }
+  const {n,t} = cartTotals();
+  const box = $("owpCart");
+  if(!n){
+    box.innerHTML = '<p class="empty">Your cart is empty — add food from the menu, then come back.</p>';
+    $("owpTarget").textContent = "No items yet";
+    $("owpGo").disabled = true;
+  } else {
+    box.innerHTML = [...cart.values()].map(c=>`<div class="d-row"><span>${c.qty}× ${esc(c.name)}</span><span class="num">${inr(c.qty*c.price)}</span></div>`).join("")
+      + `<div class="d-row" style="font-weight:800;margin-top:8px"><span>Food + GST 5%</span><span class="num">${inr(t+Math.round(t*.05))}</span></div>`;
+    $("owpGo").disabled = false;
+  }
+  $("owpErr").classList.remove("on");
+  $("owpTarget").textContent = "Looking up your active booking…";
+  openOv("owpOv");
+  try{
+    const b = await findActiveBooking();
+    if(!b){
+      $("owpTarget").textContent = "No active booking today — book a table first, or ask staff to attach the order.";
+      $("owpGo").disabled = true;
+    } else {
+      $("owpTarget").innerHTML = `Sending to <b>${esc(b.table||b.resource)}</b> · ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)} · <span class="num">${esc(b.code)}</span>`;
+      $("owpGo").dataset.bookingId = b.id;
+      $("owpGo").dataset.resource = b.table||b.resource||"";
+      $("owpGo").dataset.resourceId = b.resourceId||"";
+      if(n) $("owpGo").disabled = false;
+    }
+  }catch(e){
+    $("owpTarget").textContent = "Could not load bookings: "+e.message;
+    $("owpGo").disabled = true;
+  }
+}
+
+$("owpGo").onclick = async ()=>{
+  const err=$("owpErr"); err.classList.remove("on");
+  const {n,t} = cartTotals();
+  if(!n){ err.textContent="Cart is empty."; err.classList.add("on"); return; }
+  const bookingId = $("owpGo").dataset.bookingId;
+  if(!bookingId){ err.textContent="No active booking."; err.classList.add("on"); return; }
+  $("owpGo").disabled = true;
+  try{
+    if(DEMO){
+      alert("Demo: order would be sent as KOT (live Firebase needed).");
+    } else {
+      const order = await createOrder(fb.db, fb.F, {
+        bookingId,
+        uid: user.uid,
+        resourceId: $("owpGo").dataset.resourceId || null,
+        resource: $("owpGo").dataset.resource || "",
+        items: cartToOrderItems([...cart.values()]),
+        date: todayStr(),
+        status: "placed",
+        source: "session",
+      });
+      // bump foodAmt on booking (denormalised totals)
+      try{
+        const {doc,updateDoc,increment}=fb.F;
+        const foodAmt = t, gst = Math.round(t*.05);
+        await updateDoc(doc(fb.db,"bookings",bookingId),{
+          foodAmt: increment(foodAmt),
+          gst: increment(gst),
+          total: increment(foodAmt+gst),
+        });
+      }catch(_){}
+      alert(`Sent to kitchen · KOT #${order.kot}`);
+      cart.clear(); updateCart();
+    }
+    closeOv("owpOv");
+  }catch(e){
+    err.textContent = e.message.replace("Firebase: ","");
+    err.classList.add("on");
+  }
+  $("owpGo").disabled = false;
+};
+
+// FAB secondary action: long-press / extra button via drawer
+$("drawerGo").insertAdjacentHTML("afterend", `<button class="btn ghost" style="flex:1;margin-top:8px;width:100%" id="owpBtn">Order to my table</button>`);
+$("owpBtn").onclick = ()=>{ $("drawer").classList.remove("on"); openOrderWhilePlaying(); };
 
 /* ---------------- playable snooker table ---------------- */
 (function(){
@@ -1046,7 +1262,74 @@ $("myBk").onclick=async()=>{
 })();
 
 /* ---------------- go ---------------- */
-initFB().then(()=>{renderMenu();renderSlots();renderSummary();loadMenuDB().then(renderMenu);});
+function rebuildFloor(){
+  $("tableCards").innerHTML=TABLES.map((t,i)=>`
+  <article class="card tbl-card">${miniHTML(t.type,120)}
+    <div class="tbl-name">${t.name}</div><div class="tbl-meta">${t.meta||""}</div>
+    <div class="tbl-row"><span class="rate">${inr(t.rate)}<span>/hr</span></span>
+    <button class="btn small" data-pick="${i}">${t.cta||"Book"}</button></div>
+  </article>`).join("");
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{pickTable(+b.dataset.pick);location.hash="#book";});
+  $("pickTables").innerHTML=TABLES.map((t,i)=>`
+  <button class="pt${i===0?" on":""}" data-t="${i}">${miniHTML(t.type,52)}<b>${t.name}</b><span>${inr(t.rate)}/hr</span></button>`).join("");
+  const rates = TABLES.map(t=>t.rate).filter(Boolean);
+  const minRate = rates.length ? Math.min(...rates) : 150;
+  const el = document.querySelector(".hero-facts b");
+  // leave hero as-is if structure differs
+  syncGuestUI();
+  renderSlots();
+  renderSummary();
+}
+
+async function loadFloorFromFirestore(){
+  if(!fb || DEMO){
+    TABLES = activeResources(FALLBACK_RESOURCES.map(r => normalizeResource(r.id, r)));
+    RATE_RULES = FALLBACK_RATE_RULES.map(r => ({...r}));
+    rebuildFloor();
+    return;
+  }
+  const [res, rules] = await Promise.all([
+    loadResources(fb.db, fb.F),
+    loadRateRules(fb.db, fb.F),
+  ]);
+  TABLES = activeResources(res);
+  RATE_RULES = rules;
+  if(!TABLES.length) TABLES = activeResources(FALLBACK_RESOURCES.map(r => normalizeResource(r.id, r)));
+  rebuildFloor();
+}
+
+function applyRebookParams(){
+  const q=new URLSearchParams(location.search);
+  const rid=q.get("rebook");
+  const rname=q.get("rebookName");
+  const hours=parseFloat(q.get("hours")||"");
+  const guests=parseInt(q.get("guests")||"",10);
+  let idx=-1;
+  if(rid) idx=TABLES.findIndex(t=>t.id===rid);
+  if(idx<0 && rname) idx=TABLES.findIndex(t=>t.name===rname);
+  if(idx>=0) pickTable(idx);
+  if(hours && !Number.isNaN(hours)){
+    const t=TABLES[bk.table];
+    const min=t?.minHours||1, max=t?.maxHours||4;
+    bk.hours=Math.min(max,Math.max(min,hours));
+  }
+  if(guests && !Number.isNaN(guests)) bk.guests=guests;
+  syncGuestUI();
+  renderSummary();
+  if(idx>=0 || hours || guests){
+    history.replaceState({}, "", location.pathname + (location.hash||"#book"));
+  }
+}
+
+initFB().then(async ()=>{
+  renderMenu();
+  await loadFloorFromFirestore();
+  applyRebookParams();
+  loadMenuDB().then(renderMenu);
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("/sw.js").catch(()=>{});
+  }
+});
 </script>
 </body>
 </html>

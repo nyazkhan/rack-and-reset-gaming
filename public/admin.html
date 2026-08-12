@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rack &amp; Reset Gaming — Owner Dashboard</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#0B100D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=Spline+Sans+Mono:wght@400..700&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +56,10 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
 .t-logo{font-family:var(--display);font-size:18px;color:var(--brass-soft)}
 .t-logo b{color:var(--chalk);font-weight:400}
 .t-date{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.08em}
+.app-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.app-nav a{font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--card)}
+.app-nav a:hover{color:var(--chalk);border-color:var(--brass)}
+.app-nav a.on{background:var(--brass);color:#221A0C;border-color:var(--brass)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px}
 .tab{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--card)}
 .tab.on{background:var(--brass);color:#221A0C;border-color:var(--brass)}
@@ -121,6 +128,41 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
 .tgl.on::after{left:22px;background:var(--brass)}
 .empty{color:var(--muted);font-size:13px;padding:14px 2px}
 .hint{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5}
+.curow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.curow:hover,.curow.on{background:rgba(203,164,92,.08)}
+.curow .c{color:var(--muted);font-size:12px;margin-top:2px}
+
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px}
+.toolbar .grow{flex:1;min-width:160px}
+.toolbar input[type="date"],.toolbar input[type="search"],.toolbar select{padding:8px 10px;font-size:13px;width:auto;min-width:0}
+.sumbar{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.sumbar b{color:var(--brass-soft);font-family:var(--mono);font-weight:700}
+.dayh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:14px 2px 6px;margin-top:6px;border-top:1px solid var(--line)}
+.dayh:first-child{border-top:none;margin-top:0}
+.dayh .d{font-weight:800;font-size:14px}
+.delta{font-size:11px;font-family:var(--mono);margin-top:4px}
+.delta.up{color:var(--ok)}.delta.down{color:#E88A76}.delta.flat{color:var(--muted)}
+.heat{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.heat table{border-collapse:collapse;width:100%;min-width:720px;font-size:11px}
+.heat th,.heat td{border:1px solid var(--line);padding:4px;text-align:center;min-width:28px}
+.heat th{background:var(--card2);color:var(--muted);font-family:var(--mono);font-weight:600;position:sticky;top:0}
+.heat th.stub,.heat td.stub{position:sticky;left:0;background:var(--card);text-align:left;font-size:11px;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.heat td{font-family:var(--mono);font-size:10px}
+.tl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tl{display:grid;min-width:900px}
+.tl-head,.tl-row{display:grid;grid-template-columns:120px repeat(16,minmax(44px,1fr))}
+.tl-head > div,.tl-row > div{border-bottom:1px solid var(--line);border-right:1px solid rgba(42,54,48,.6);min-height:36px;font-size:10px;color:var(--muted);padding:4px}
+.tl-head > div{background:var(--card2);font-family:var(--mono);position:sticky;top:0;z-index:2}
+.tl-lab{position:sticky;left:0;background:var(--card);z-index:1;font-weight:700;color:var(--chalk);font-size:11px!important}
+.tl-block{position:relative}
+.tl-block .blk{position:absolute;top:4px;bottom:4px;border-radius:6px;background:linear-gradient(180deg,rgba(203,164,92,.55),rgba(30,122,78,.55));border:1px solid rgba(203,164,92,.5);font-size:10px;padding:2px 4px;overflow:hidden;color:var(--chalk);font-weight:700;white-space:nowrap}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.on{display:flex}
+.modal-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-height:90vh;overflow:auto}
+.kpis8{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.kpis8{grid-template-columns:repeat(2,1fr)}}
+
 </style>
 </head>
 <body>
@@ -142,6 +184,12 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
 <div id="app">
   <div class="topbar"><div class="topbar-in">
     <span class="t-logo">RACK &amp; <b>RESET</b> · Owner</span>
+    <nav class="app-nav" aria-label="Staff areas">
+      <a class="on" href="admin.html">Admin</a>
+      <a href="kitchen.html">Kitchen</a>
+      <a href="dashboard.html">Account</a>
+      <a href="index.html">Site</a>
+    </nav>
     <span class="t-date" id="tDate"></span>
     <button class="btn ghost tiny" id="signOut">Sign out</button>
   </div></div>
@@ -152,32 +200,44 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
       <button class="tab" data-panel="bookings">Bookings</button>
       <button class="tab" data-panel="food">Food orders</button>
       <button class="tab" data-panel="floor">Live floor</button>
+      <button class="tab" data-panel="customers">Customers</button>
+      <button class="tab" data-panel="users">Users &amp; roles</button>
+      <button class="tab" data-panel="resources">Resources</button>
       <button class="tab" data-panel="menu">Menu</button>
+      <button class="tab" data-panel="ops">Ops</button>
+      <button class="tab" data-panel="settings">Settings</button>
     </div>
 
     <!-- ============ OVERVIEW ============ -->
     <section class="panel on" id="panel-overview">
-      <div class="period" id="periodChips">
-        <button class="chip on" data-p="today">Today</button>
-        <button class="chip" data-p="7d">Last 7 days</button>
-        <button class="chip" data-p="30d">Last 30 days</button>
-        <button class="chip" data-p="all">All time</button>
+      <div class="toolbar" id="anToolbar">
+        <button class="chip on" data-ap="today">Today</button>
+        <button class="chip" data-ap="7d">7 days</button>
+        <button class="chip" data-ap="30d">30 days</button>
+        <button class="chip" data-ap="custom">Custom</button>
+        <input type="date" id="anFrom">
+        <input type="date" id="anTo">
+        <button class="chip" id="anCompare">Compare previous ▢</button>
+        <a class="btn tiny ghost" id="dayReport" href="#" target="_blank" rel="noopener">Day closing</a>
+        <a class="btn tiny ghost" id="gstReport" href="#" target="_blank" rel="noopener">GST summary</a>
       </div>
 
-      <div class="kpis">
-        <div class="card kpi"><div class="k">Revenue</div><div class="v" id="kRev">₹0</div><div class="s" id="kRevS">—</div></div>
-        <div class="card kpi"><div class="k">Table / lounge</div><div class="v" id="kTable">₹0</div><div class="s">station fees</div></div>
-        <div class="card kpi"><div class="k">Food sales</div><div class="v" id="kFood">₹0</div><div class="s" id="kFoodS">—</div></div>
-        <div class="card kpi"><div class="k">Bookings</div><div class="v" id="kCnt">0</div><div class="s" id="kCntS">—</div></div>
-        <div class="card kpi"><div class="k">Hours sold</div><div class="v" id="kHrs">0</div><div class="s">billable time</div></div>
-        <div class="card kpi"><div class="k">Avg ticket</div><div class="v" id="kAvg">₹0</div><div class="s">per booking</div></div>
+      <div class="kpis kpis8">
+        <div class="card kpi"><div class="k">Revenue</div><div class="v" id="kRev">₹0</div><div class="delta flat" id="dRev"></div><div class="s" id="kRevS">—</div></div>
+        <div class="card kpi"><div class="k">Table / lounge</div><div class="v" id="kTable">₹0</div><div class="delta flat" id="dTable"></div></div>
+        <div class="card kpi"><div class="k">Food sales</div><div class="v" id="kFood">₹0</div><div class="delta flat" id="dFood"></div><div class="s" id="kFoodS">—</div></div>
+        <div class="card kpi"><div class="k">Bookings</div><div class="v" id="kCnt">0</div><div class="delta flat" id="dCnt"></div><div class="s" id="kCntS">—</div></div>
+        <div class="card kpi"><div class="k">Hours sold</div><div class="v" id="kHrs">0</div><div class="delta flat" id="dHrs"></div><div class="s" id="kRevPAH">RevPAH —</div></div>
+        <div class="card kpi"><div class="k">Avg ticket</div><div class="v" id="kAvg">₹0</div><div class="delta flat" id="dAvg"></div></div>
+        <div class="card kpi"><div class="k">Cancel rate</div><div class="v" id="kCancelRate">0%</div><div class="s" id="kNoshow">no-shows 0</div></div>
+        <div class="card kpi"><div class="k">Food attach</div><div class="v" id="kAttach">0%</div><div class="s" id="kNewRet">new / returning</div></div>
       </div>
 
       <div class="grid2">
         <div class="card">
           <h3>Revenue by day</h3>
-          <p class="sub">Completed + confirmed (excludes cancelled)</p>
-          <div class="bars" id="revBars"></div>
+          <p class="sub">Table vs food stacked · excludes cancelled</p>
+          <div class="bars" id="revBars" style="height:160px"></div>
         </div>
         <div class="card">
           <h3>Mix &amp; performance</h3>
@@ -194,43 +254,101 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
         </div>
       </div>
 
+      <span class="eyebrow">Utilisation heatmap</span>
+      <div class="card">
+        <p class="sub">% of days in range each hour was booked · darker = busier</p>
+        <div class="heat" id="heatMap"><p class="empty">Loading…</p></div>
+      </div>
+
       <div class="grid2">
         <div class="card">
-          <h3>Top stations</h3>
-          <p class="sub">By revenue in selected period</p>
+          <h3>Top stations · RevPAH</h3>
+          <p class="sub">Revenue and revenue per available hour</p>
           <div class="stack" id="topStations"></div>
         </div>
         <div class="card">
-          <h3>Top food items</h3>
-          <p class="sub">From pre-orders attached to bookings</p>
+          <h3>Top food · <button class="chip on" id="foodByRev" style="padding:4px 10px">₹</button> <button class="chip" id="foodByQty" style="padding:4px 10px">qty</button></h3>
+          <p class="sub">From booking food lines in range</p>
           <div class="stack" id="topFood"></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Peak days of week</h3>
+          <div class="bars" id="dowBars" style="height:120px"></div>
+        </div>
+        <div class="card">
+          <h3>New vs returning</h3>
+          <div class="split">
+            <div class="pill"><div class="k">New in range</div><div class="v" id="kNew">0</div></div>
+            <div class="pill"><div class="k">Returning</div><div class="v" id="kRet">0</div></div>
+          </div>
+          <p class="hint" id="anRangeHint" style="margin-top:12px">Range —</p>
         </div>
       </div>
     </section>
 
     <!-- ============ BOOKINGS ============ -->
     <section class="panel" id="panel-bookings">
-      <span class="eyebrow" style="margin-top:10px">Booking history</span>
-      <div class="chips" id="bkFilter">
+      <span class="eyebrow" style="margin-top:10px">Bookings by date</span>
+      <div class="toolbar" id="bkToolbar">
         <button class="chip on" data-f="today">Today</button>
         <button class="chip" data-f="upcoming">Upcoming</button>
         <button class="chip" data-f="past">Past</button>
-        <button class="chip" data-f="completed">Completed</button>
-        <button class="chip" data-f="cancelled">Cancelled</button>
-        <button class="chip" data-f="all">All loaded</button>
+        <button class="chip" data-f="all">All</button>
+        <input type="date" id="bkFrom">
+        <input type="date" id="bkTo">
+        <select id="bkStatus" style="width:auto">
+          <option value="">Any status</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="noshow">No-show</option>
+        </select>
+        <select id="bkPay" style="width:auto">
+          <option value="">Any payment</option>
+          <option value="paid">Paid</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="venue">Pay at venue</option>
+        </select>
+        <input type="search" id="bkSearch" class="grow" placeholder="Search code, name, phone…">
+        <button class="btn tiny" id="bkCsv">Export CSV</button>
+        <button class="btn tiny brass" id="bkNew">+ New booking</button>
+        <button class="chip" id="bkViewList">List</button>
+        <button class="chip" id="bkViewDay">Day timeline</button>
       </div>
+      <div class="sumbar" id="bkSum">—</div>
       <div class="card" id="bkList"><p class="empty">Loading…</p></div>
+      <div class="card" id="bkDay" hidden>
+        <div class="toolbar" style="margin-top:0">
+          <input type="date" id="tlDate">
+          <span class="hint" style="margin:0">Click an empty hour to create a phone booking</span>
+        </div>
+        <div class="tl-wrap" id="tlGrid"></div>
+      </div>
     </section>
 
     <!-- ============ FOOD ============ -->
     <section class="panel" id="panel-food">
-      <span class="eyebrow" style="margin-top:10px">Food orders from bookings</span>
-      <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
-        <div class="card kpi"><div class="k">Food revenue</div><div class="v" id="fRev">₹0</div></div>
-        <div class="card kpi"><div class="k">Orders with food</div><div class="v" id="fCnt">0</div></div>
-        <div class="card kpi"><div class="k">Items sold</div><div class="v" id="fItems">0</div></div>
+      <span class="eyebrow" style="margin-top:10px">Kitchen tickets · orders collection</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn tiny ghost" id="migrateOrders">Migrate legacy food arrays → orders</button>
+        <button class="btn tiny ghost" id="backfillCustomers">Backfill customer profiles</button>
+        <span class="hint" id="foodHint" style="margin:0;align-self:center">Live tickets + booking pre-orders</span>
       </div>
-      <div class="card" style="margin-top:14px" id="foodList"><p class="empty">Loading…</p></div>
+      <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+        <div class="card kpi"><div class="k">Food revenue</div><div class="v" id="fRev">₹0</div></div>
+        <div class="card kpi"><div class="k">Tickets</div><div class="v" id="fCnt">0</div></div>
+        <div class="card kpi"><div class="k">Items sold</div><div class="v" id="fItems">0</div></div>
+        <div class="card kpi"><div class="k">Open KOTs</div><div class="v" id="fOpen">0</div></div>
+      </div>
+      <div class="chips" id="orderFilter" style="margin-top:12px">
+        <button class="chip on" data-of="today">Today</button>
+        <button class="chip" data-of="open">Open queue</button>
+        <button class="chip" data-of="all">All loaded</button>
+      </div>
+      <div class="card" id="foodList"><p class="empty">Loading…</p></div>
     </section>
 
     <!-- ============ FLOOR ============ -->
@@ -238,6 +356,129 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
       <span class="eyebrow" style="margin-top:10px">Walk-ins · live table timers</span>
       <div class="card" id="sessions"></div>
       <p class="hint">Start a timer when a walk-in sits down. Stop &amp; save bill writes a completed booking into today’s revenue.</p>
+    </section>
+
+    <!-- ============ RESOURCES ============ -->
+    <section class="panel" id="panel-resources">
+      <span class="eyebrow" style="margin-top:10px">Floor resources · pricing</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn tiny" id="resImport">Import current 7 resources</button>
+        <button class="btn tiny ghost" id="rateImport">Seed happy-hour rule</button>
+        <button class="btn tiny brass" id="resAdd">Add resource</button>
+        <button class="btn tiny ghost" id="resBackfill">Backfill resourceId on bookings</button>
+      </div>
+      <p class="hint" id="resHint" style="margin-top:0;margin-bottom:12px">Resources drive the website floor. Archive instead of delete so past bookings still resolve.</p>
+      <div class="card" id="resList"><p class="empty">Loading…</p></div>
+
+      <span class="eyebrow">Rate rules</span>
+      <div class="card" id="rateList"><p class="empty">Loading…</p></div>
+      <p class="hint">Happy hours apply to snooker, pool, consoles and lounges (scope = all). No weekend premium.</p>
+    </section>
+
+
+
+    <!-- ============ USERS & ROLES ============ -->
+    <section class="panel" id="panel-users">
+      <span class="eyebrow" style="margin-top:10px">User management · admin only</span>
+      <p class="hint" style="margin-top:0">Everyone who has signed up or booked appears here. Assign <b>Kitchen</b>, <b>Staff</b>, or <b>Admin</b>. Founder emails in the allowlist stay admin even if the role doc is cleared.</p>
+      <div class="toolbar">
+        <input type="search" id="urSearch" class="grow" placeholder="Search name, email, phone, uid…">
+        <select id="urFilter" style="width:auto">
+          <option value="">All roles</option>
+          <option value="admin">Admins</option>
+          <option value="kitchen">Kitchen</option>
+          <option value="staff">Staff</option>
+          <option value="customer">Customers</option>
+        </select>
+        <button class="btn tiny ghost" id="urRefresh">Refresh</button>
+      </div>
+      <div class="sumbar" id="urSum">—</div>
+      <div class="card" id="urList"><p class="empty">Loading users…</p></div>
+      <p class="hint">New people: ask them to <b>sign up once</b> on the website (same email), then refresh this list and set their role. You cannot invent Auth accounts from here without Firebase Console.</p>
+    </section>
+
+    <!-- ============ CUSTOMERS ============ -->
+    <section class="panel" id="panel-customers">
+      <span class="eyebrow" style="margin-top:10px">Customers</span>
+      <div class="toolbar">
+        <input type="search" id="cuSearch" class="grow" placeholder="Search name, phone, email…">
+        <select id="cuSort" style="width:auto">
+          <option value="recency">Sort · last visit</option>
+          <option value="spend">Sort · spend</option>
+          <option value="visits">Sort · visits</option>
+        </select>
+        <button class="chip" id="cuLapsed">Not seen 30d</button>
+        <button class="chip" id="cuBanned">Banned only</button>
+        <button class="btn tiny" id="cuCsv">Export CSV</button>
+        <button class="btn tiny ghost" id="cuWa">WhatsApp list</button>
+      </div>
+      <div class="grid2" style="align-items:start">
+        <div class="card" id="cuList"><p class="empty">Loading…</p></div>
+        <div class="card" id="cuDetail"><p class="empty">Select a customer</p></div>
+      </div>
+    </section>
+
+    <!-- ============ OPS ============ -->
+    <section class="panel" id="panel-ops">
+      <span class="eyebrow" style="margin-top:10px">Expenses · profit view</span>
+      <div class="toolbar">
+        <input id="exLabel" placeholder="Expense label" class="grow">
+        <input id="exAmt" type="number" placeholder="₹" style="width:110px">
+        <select id="exCat" style="width:auto">
+          <option value="supplies">Supplies</option>
+          <option value="rent">Rent</option>
+          <option value="utilities">Utilities</option>
+          <option value="staff">Staff</option>
+          <option value="other">Other</option>
+        </select>
+        <button class="btn tiny" id="exAdd">Add expense</button>
+      </div>
+      <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card kpi"><div class="k">Revenue (30d)</div><div class="v" id="opRev">₹0</div></div>
+        <div class="card kpi"><div class="k">Expenses (30d)</div><div class="v" id="opExp">₹0</div></div>
+        <div class="card kpi"><div class="k">Est. profit</div><div class="v" id="opProfit">₹0</div></div>
+      </div>
+      <div class="card" id="exList" style="margin-top:12px"><p class="empty">No expenses yet</p></div>
+
+      <span class="eyebrow">Staff shift log</span>
+      <div class="toolbar">
+        <input id="shName" placeholder="Staff name" class="grow">
+        <select id="shRole" style="width:auto">
+          <option value="floor">Floor</option>
+          <option value="kitchen">Kitchen</option>
+          <option value="bar">Bar</option>
+        </select>
+        <button class="btn tiny" id="shIn">Clock in</button>
+      </div>
+      <div class="card" id="shList"><p class="empty">No open shifts</p></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="panel" id="panel-settings">
+      <span class="eyebrow" style="margin-top:10px">Payments &amp; notifications</span>
+      <div class="card">
+        <p class="sub">Razorpay checkout needs a Cloud Function on the Blaze plan. Store keys here for when you enable it — they are never used from the browser for charges.</p>
+        <div class="field"><label>Razorpay Key ID (public)</label><input id="rzKey" placeholder="rzp_live_…"></div>
+        <div class="field"><label>Mode</label>
+          <select id="rzMode"><option value="off">Off · pay at venue only</option><option value="test">Test</option><option value="live">Live (requires Cloud Function)</option></select>
+        </div>
+        <div class="field"><label>MSG91 / SMS sender (optional)</label><input id="msgSender" placeholder="RACKRST"></div>
+        <div class="field"><label>WhatsApp business number</label><input id="waNum" placeholder="917838329347"></div>
+        <div class="field"><label>Notify on</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nConfirm" checked> Booking confirmed</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nRemind" checked> Reminder 1 hr before</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nReady" checked> Order ready</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nReceipt"> Receipt link</label>
+        </div>
+        <p class="hint" id="setHint">SMS/WhatsApp delivery needs MSG91 (or similar) + a Cloud Function. Until then, use Export CSV / WhatsApp list from Customers.</p>
+        <button class="btn" id="setSave">Save settings</button>
+      </div>
+      <span class="eyebrow">Loyalty</span>
+      <div class="card">
+        <p class="sub">1 free hour credit per 10 paid visits. Credits show on customer profiles and the guest dashboard.</p>
+        <div class="field"><label>Visits per free hour</label><input id="loyEvery" type="number" value="10" min="2"></div>
+        <button class="btn tiny ghost" id="loySave">Save loyalty rule</button>
+      </div>
     </section>
 
     <!-- ============ MENU ============ -->
@@ -251,26 +492,82 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
   </div>
 </div>
 
-<script type="module">
-const firebaseConfig = {
-  apiKey: "AIzaSyDAJ2WgIaGF0d2VxawtAOxTI-h2oYEALGE",
-  authDomain: "tedberry-1.firebaseapp.com",
-  projectId: "tedberry-1",
-  storageBucket: "tedberry-1.firebasestorage.app",
-  messagingSenderId: "204715430302",
-  appId: "1:204715430302:web:9af2547d68e4d134a7c68f"
-};
-const ADMIN_EMAILS = ["khannyaz1705@gmail.com", "1994chauhan7@gmail.com"];
+<!-- resource editor modal -->
+<div id="resModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;align-items:center;justify-content:center;padding:18px">
+  <div class="card" style="width:min(440px,100%);max-height:90vh;overflow:auto">
+    <h3 id="resModalTitle" style="margin-bottom:12px">Add resource</h3>
+    <div class="field"><label>Name</label><input id="rName" placeholder="Pool · Table 3"></div>
+    <div class="field"><label>Type</label>
+      <select id="rType">
+        <option value="snooker">Snooker</option>
+        <option value="pool">Pool</option>
+        <option value="console">PlayStation / Console</option>
+        <option value="lounge">Atmosphere / Lounge</option>
+      </select>
+    </div>
+    <div class="field"><label>Hourly rate (₹)</label><input id="rRate" type="number" min="0" value="200"></div>
+    <div class="field"><label>Description</label><input id="rMeta" placeholder="8 ft · Aramith set"></div>
+    <div class="field"><label>Button label</label><input id="rCta" value="Book this table"></div>
+    <div class="field"><label>Display order</label><input id="rSort" type="number" value="100"></div>
+    <div class="field" id="rGuestFields">
+      <label>Guests (lounges)</label>
+      <div style="display:flex;gap:8px">
+        <input id="rMinG" type="number" min="1" placeholder="min" value="2">
+        <input id="rMaxG" type="number" min="1" placeholder="max" value="8">
+      </div>
+    </div>
+    <div class="field"><label>Status</label>
+      <select id="rStatus">
+        <option value="active">Active</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="archived">Archived</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn ghost" style="flex:1" id="rCancel">Cancel</button>
+      <button class="btn" style="flex:1.2" id="rSave">Save</button>
+    </div>
+  </div>
+</div>
 
-const TABLES=[
-  {name:"Snooker · Table 1",rate:300},
-  {name:"Pool · Table 1",rate:200},
-  {name:"Pool · Table 2",rate:200},
-  {name:"PlayStation · Station 1",rate:150},
-  {name:"PlayStation · Station 2",rate:150},
-  {name:"Atmosphere · Lounge 1",rate:200},
-  {name:"Atmosphere · Lounge 2",rate:200}
-];
+
+<div class="modal-bg" id="nbOv">
+  <div class="modal-card">
+    <h3 style="margin-bottom:12px">New booking · phone / walk-in</h3>
+    <div class="field"><label>Guest name</label><input id="nbName"></div>
+    <div class="field"><label>Phone</label><input id="nbPhone" inputmode="tel"></div>
+    <div class="field"><label>Resource</label><select id="nbRes"></select></div>
+    <div class="field"><label>Date</label><input type="date" id="nbDate"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label>Start hour (24h, .5 ok)</label><input id="nbStart" type="number" step="0.5" min="10" max="25" value="18"></div>
+      <div class="field"><label>Hours</label><input id="nbHours" type="number" step="0.5" min="0.5" max="6" value="1"></div>
+    </div>
+    <div class="field"><label>Guests (lounge)</label><input id="nbGuests" type="number" min="2" max="8" value="4"></div>
+    <div class="field"><label>Source</label>
+      <select id="nbSource"><option value="phone">Phone</option><option value="walk-in">Walk-in</option><option value="web">Web (staff)</option></select>
+    </div>
+    <div class="field"><label>Pay method</label>
+      <select id="nbPay"><option value="venue">Pay at venue</option><option value="online">Paid online</option></select>
+    </div>
+    <p class="err" id="nbErr"></p>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn ghost" style="flex:1" id="nbCancel">Cancel</button>
+      <button class="btn" style="flex:1.2" id="nbSave">Create</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  firebaseConfig, ADMIN_EMAILS, FALLBACK_RESOURCES,
+  loadResources, loadRateRules, importFallbackResources, importFallbackRateRules,
+  normalizeResource, matchResourceId, inr as sharedInr, esc as sharedEsc, todayStr as sharedToday,
+  RESOURCE_TYPES, activeResources, migrateFoodArraysToOrders, backfillCustomersFromBookings,
+  OPEN_H, CLOSE_H, tableCharge, redeemLoyaltyCredit, syncCustomerProfile,
+  getUserRole, setUserRole, isAdminEmail
+} from "./club147.js";
+
+const TABLES = FALLBACK_RESOURCES.map(r => ({ name: r.name, rate: r.rate, id: r.id, type: r.type }));
 const SEED_MENU=[
  ["Whole Wheat Momos","appetizers",149,169],["Laphing","appetizers",139,159],["Cigar Rolls","appetizers",149,169],
  ["Mozzarella Cheese Sticks","appetizers",159,179],["Empanadas","appetizers",149,169],
@@ -286,11 +583,11 @@ const SEED_MENU=[
  ["Masala Chaach","beverages",79,null],["Cold Coffee","beverages",119,null]];
 
 const $=id=>document.getElementById(id);
-const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const inr=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
+const esc=sharedEsc;
+const inr=sharedInr;
 const pad=n=>String(n).padStart(2,"0");
 const fmtH=h=>{const m=(h%1)*60,hh=Math.floor(h)%24,ap=hh>=12?"pm":"am",d=hh%12||12;return d+(m?":30":":00")+" "+ap;};
-const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+const todayStr=sharedToday;
 const shiftDate=(iso,delta)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+delta);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
 const stationType=name=>{
   if(!name)return "Other";
@@ -307,6 +604,10 @@ $("navTabs").onclick=e=>{
   const t=e.target.closest(".tab");if(!t)return;
   document.querySelectorAll("#navTabs .tab").forEach(x=>x.classList.toggle("on",x===t));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+t.dataset.panel));
+  if(t.dataset.panel==="customers") renderCustomers();
+  if(t.dataset.panel==="users") refreshUsers();
+  if(t.dataset.panel==="ops"){ renderExpenses(); renderShifts(); renderOpsKpis(); }
+  if(t.dataset.panel==="settings") loadSettings();
 };
 
 /* backend */
@@ -340,12 +641,21 @@ async function initFB(){
   }catch(e){console.warn("Firebase unavailable — demo.",e);DEMO=true;}}
   if(DEMO){$("demoBar").classList.add("on");$("gDemo").style.display="";}
 }
-function onUser(u){
-  const admin=u&&ADMIN_EMAILS.includes((u.email||"").toLowerCase());
-  if(admin){enter();}
-  else{
-    $("gate").style.display="flex";$("app").style.display="none";
-    if(u){$("gErr").textContent="Signed in as "+u.email+" — this account isn't in ADMIN_EMAILS.";$("gErr").classList.add("on");$("gOut").style.display="";}
+async function onUser(u){
+  $("gate").style.display="flex";$("app").style.display="none";
+  if(!u){ $("gOut").style.display="none"; return; }
+  let role="customer";
+  try{ role = await getUserRole(fb.db, fb.F, u.uid, u.email); }catch(_){
+    role = ADMIN_EMAILS.includes((u.email||"").toLowerCase()) ? "admin" : "customer";
+  }
+  if(role==="admin" || isAdminEmail(u.email)){
+    window.__adminUid = u.uid;
+    window.__adminEmail = u.email||"";
+    enter();
+  } else {
+    $("gErr").textContent="Signed in as "+u.email+" — need admin role. Ask a founder to promote you in Users & roles.";
+    $("gErr").classList.add("on");
+    $("gOut").style.display="";
   }
 }
 $("gGo").onclick=async()=>{
@@ -359,7 +669,7 @@ $("gOut").onclick=()=>fb&&fb.A.signOut(fb.auth).then(()=>{$("gOut").style.displa
 $("signOut").onclick=()=>{ if(DEMO){location.reload();} else fb.A.signOut(fb.auth).then(()=>{$("app").style.display="none";$("gate").style.display="flex";}); };
 function enter(){
   $("gate").style.display="none";$("app").style.display="block";
-  watchBookings();loadMenu();
+  watchBookings();loadMenu();refreshResourcesUI();watchOrders();watchCustomers();watchRoles();loadSettings();watchExpenses();watchShifts();
   setTimeout(()=>{
     if($("bkList").textContent.includes("Loading"))
       $("bkList").innerHTML='<p class="empty">Still connecting to Firestore… Create the database + publish rules, then refresh.</p>';
@@ -369,43 +679,46 @@ function enter(){
   },8000);
 }
 
-/* data + filters */
+/* data + filters · Phase 5 */
 let FILTER="today", PERIOD="today", cache=[];
-$("bkFilter").onclick=e=>{
-  const c=e.target.closest(".chip");if(!c)return;FILTER=c.dataset.f;
-  document.querySelectorAll("#bkFilter .chip").forEach(x=>x.classList.toggle("on",x===c));
-  renderBookings();
-};
-$("periodChips").onclick=e=>{
-  const c=e.target.closest(".chip");if(!c)return;PERIOD=c.dataset.p;
-  document.querySelectorAll("#periodChips .chip").forEach(x=>x.classList.toggle("on",x===c));
-  renderAnalytics();renderFood();
-};
+let AN_COMPARE=false, FOOD_SORT="rev", BK_VIEW="list";
+let RANGE={from:todayStr(), to:todayStr()};
 
-async function watchBookings(){
-  if(unsub){unsub();unsub=null;}
-  if(DEMO){cache=demo.bookings;renderAll();return;}
-  const {collection,query,orderBy,limit,onSnapshot}=fb.F;
-  /* Load a wide window once; filter client-side for analytics + lists */
-  const q=query(collection(fb.db,"bookings"),orderBy("date","desc"),limit(400));
-  unsub=onSnapshot(q,snap=>{
-    cache=snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderAll();
-  },e=>{
-    $("bkList").innerHTML='<p class="empty">Couldn\'t load bookings: '+esc(e.message)+'</p>';
-    $("revBars").innerHTML='<p class="empty">'+esc(e.message)+'</p>';
-  });
+function daysInclusive(from,to){
+  const out=[]; let d=from;
+  if(!from||!to||from>to) return out;
+  while(true){ out.push(d); if(d===to) break; d=shiftDate(d,1); if(out.length>400) break; }
+  return out;
 }
-function renderAll(){renderAnalytics();renderBookings();renderFood();}
-
-function inPeriod(b){
+function setRangePreset(p){
   const t=todayStr();
-  if(PERIOD==="today")return b.date===t;
-  if(PERIOD==="7d")return b.date>=shiftDate(t,-6)&&b.date<=t;
-  if(PERIOD==="30d")return b.date>=shiftDate(t,-29)&&b.date<=t;
-  return true;
+  PERIOD=p;
+  if(p==="today"){ RANGE={from:t,to:t}; }
+  else if(p==="7d"){ RANGE={from:shiftDate(t,-6),to:t}; }
+  else if(p==="30d"){ RANGE={from:shiftDate(t,-29),to:t}; }
+  // custom keeps inputs
+  if($("anFrom")){ $("anFrom").value=RANGE.from; $("anTo").value=RANGE.to; }
+  syncReportLinks();
 }
-function active(b){return b.status!=="cancelled";}
+function syncReportLinks(){
+  const d = ($("anTo")&&$("anTo").value) || todayStr();
+  if($("dayReport")) $("dayReport").href = `print.html?report=day&date=${encodeURIComponent(d)}`;
+  if($("gstReport")) $("gstReport").href = `print.html?report=gst&from=${encodeURIComponent(RANGE.from)}&to=${encodeURIComponent(RANGE.to)}`;
+}
+function readAnRange(){
+  const f=$("anFrom")?.value, t=$("anTo")?.value;
+  if(f&&t){ RANGE={from:f,to:t}; PERIOD="custom"; }
+  syncReportLinks();
+}
+function prevRange(from,to){
+  const days=daysInclusive(from,to).length || 1;
+  return { from: shiftDate(from, -days), to: shiftDate(from, -1) };
+}
+function inRange(b, from, to){
+  return b.date >= from && b.date <= to;
+}
+function inPeriod(b){ return inRange(b, RANGE.from, RANGE.to); }
+function active(b){ return b.status!=="cancelled" && b.status!=="noshow"; }
 function foodTotal(b){
   if(typeof b.foodAmt==="number")return b.foodAmt;
   if(Array.isArray(b.food))return b.food.reduce((a,x)=>a+(x.qty||0)*(x.price||0),0);
@@ -415,11 +728,23 @@ function tableTotal(b){
   if(typeof b.tableAmt==="number")return b.tableAmt;
   return Math.max(0,(b.total||0)-foodTotal(b)-(b.gst||0));
 }
-
-function renderAnalytics(){
-  const rows=cache.filter(inPeriod);
+function isPaid(b){
+  if(typeof b.paid==="boolean") return b.paid;
+  return b.payMethod==="online" || b.status==="completed";
+}
+function deltaEl(id, cur, prev, money){
+  const el=$(id); if(!el) return;
+  if(!AN_COMPARE){ el.textContent=""; el.className="delta flat"; return; }
+  const diff = cur - prev;
+  const pct = prev ? Math.round((diff/Math.abs(prev))*100) : (cur?100:0);
+  const sign = diff>0?"+":"";
+  el.textContent = `${sign}${money?inr(diff):diff} (${sign}${pct}%)`;
+  el.className = "delta " + (diff>0?"up":diff<0?"down":"flat");
+}
+function metrics(rows){
   const live=rows.filter(active);
   const cancelled=rows.filter(b=>b.status==="cancelled");
+  const noshow=rows.filter(b=>b.status==="noshow");
   const rev=live.reduce((a,b)=>a+(b.total||0),0);
   const food=live.reduce((a,b)=>a+foodTotal(b),0);
   const table=live.reduce((a,b)=>a+tableTotal(b),0);
@@ -428,126 +753,713 @@ function renderAnalytics(){
   const guests=live.reduce((a,b)=>a+(b.guests||0),0);
   const done=live.filter(b=>b.status==="completed").length;
   const confirmed=live.filter(b=>b.status==="confirmed").length;
+  const withFood=live.filter(b=>foodTotal(b)>0).length;
+  const totalAll=rows.length || 1;
+  return {live,cancelled,noshow,rev,food,table,hrs,gst,guests,done,confirmed,withFood,
+    attach: live.length? Math.round(withFood/live.length*100):0,
+    cancelRate: Math.round(cancelled.length/totalAll*100),
+    avg: live.length? rev/live.length:0};
+}
 
-  $("kRev").textContent=inr(rev);
-  $("kRevS").textContent=`${live.length} active · ${cancelled.length} cancelled`;
-  $("kTable").textContent=inr(table);
-  $("kFood").textContent=inr(food);
-  $("kFoodS").textContent=gst?`incl. GST billed ${inr(gst)}`:"pre-orders + GST";
-  $("kCnt").textContent=String(live.length);
-  $("kCntS").textContent=`${confirmed} open · ${done} done`;
-  $("kHrs").textContent=(Math.round(hrs*10)/10)+" h";
-  $("kAvg").textContent=live.length?inr(rev/live.length):"₹0";
-  $("kDone").textContent=String(done);
-  $("kCancel").textContent=String(cancelled.length);
-  $("kGuests").textContent=String(guests);
-  $("kGst").textContent=inr(gst);
+setRangePreset("today");
+if($("bkFrom")){ $("bkFrom").value=todayStr(); $("bkTo").value=todayStr(); }
+if($("tlDate")) $("tlDate").value=todayStr();
 
-  /* daily bars */
-  const days=[];
-  const t=todayStr();
-  const span=PERIOD==="today"?1:PERIOD==="7d"?7:PERIOD==="30d"?30:14;
-  for(let i=span-1;i>=0;i--){
-    const d=shiftDate(t,-i);
-    const dayRev=live.filter(b=>b.date===d).reduce((a,b)=>a+(b.total||0),0);
-    days.push({d,rev:dayRev,label:PERIOD==="30d"?d.slice(8):d.slice(5)});
+$("anToolbar")?.addEventListener("click", e=>{
+  const c=e.target.closest("[data-ap]");
+  if(c){
+    document.querySelectorAll("#anToolbar [data-ap]").forEach(x=>x.classList.toggle("on",x===c));
+    if(c.dataset.ap!=="custom") setRangePreset(c.dataset.ap);
+    else PERIOD="custom";
+    renderAnalytics();
   }
-  const max=Math.max(...days.map(x=>x.rev),1);
-  $("revBars").innerHTML=days.map(x=>`
-    <div class="bar" title="${x.d}: ${inr(x.rev)}">
-      <div class="fill" style="height:${Math.max(3,(x.rev/max)*100)}%"></div>
-      <div class="lbl">${x.label}</div>
-    </div>`).join("");
+});
+$("anFrom")?.addEventListener("change", ()=>{ readAnRange(); document.querySelectorAll("#anToolbar [data-ap]").forEach(x=>x.classList.toggle("on",x.dataset.ap==="custom")); renderAnalytics(); });
+$("anTo")?.addEventListener("change", ()=>{ readAnRange(); document.querySelectorAll("#anToolbar [data-ap]").forEach(x=>x.classList.toggle("on",x.dataset.ap==="custom")); renderAnalytics(); });
+$("anCompare")?.addEventListener("click", ()=>{
+  AN_COMPARE=!AN_COMPARE;
+  $("anCompare").classList.toggle("on", AN_COMPARE);
+  $("anCompare").textContent = AN_COMPARE ? "Compare previous ▣" : "Compare previous ▢";
+  renderAnalytics();
+});
+$("foodByRev")?.addEventListener("click", ()=>{ FOOD_SORT="rev"; $("foodByRev").classList.add("on"); $("foodByQty").classList.remove("on"); renderAnalytics(); });
+$("foodByQty")?.addEventListener("click", ()=>{ FOOD_SORT="qty"; $("foodByQty").classList.add("on"); $("foodByRev").classList.remove("on"); renderAnalytics(); });
 
-  /* type mix */
+function filteredBookings(){
+  const t=todayStr();
+  let list=[...cache];
+  const from=$("bkFrom")?.value || "";
+  const to=$("bkTo")?.value || "";
+  if(FILTER==="today") list=list.filter(b=>b.date===t);
+  else if(FILTER==="upcoming") list=list.filter(b=>b.date>=t && b.status==="confirmed");
+  else if(FILTER==="past") list=list.filter(b=>b.date<t || ["completed","cancelled","noshow"].includes(b.status));
+  if(from && to && FILTER==="all") list=list.filter(b=>b.date>=from && b.date<=to);
+  else if(from && to && FILTER!=="today" && FILTER!=="upcoming") list=list.filter(b=>b.date>=from && b.date<=to);
+  const st=$("bkStatus")?.value;
+  if(st) list=list.filter(b=>b.status===st);
+  const pay=$("bkPay")?.value;
+  if(pay==="paid") list=list.filter(isPaid);
+  else if(pay==="unpaid") list=list.filter(b=>!isPaid(b));
+  else if(pay==="venue") list=list.filter(b=>(b.payMethod||"venue")==="venue");
+  const q=($("bkSearch")?.value||"").trim().toLowerCase();
+  if(q) list=list.filter(b=>[b.code,b.name,b.phone,b.table,b.email].join(" ").toLowerCase().includes(q));
+  return list;
+}
+
+$("bkToolbar")?.addEventListener("click", e=>{
+  const c=e.target.closest("[data-f]");
+  if(c){
+    FILTER=c.dataset.f;
+    document.querySelectorAll("#bkToolbar [data-f]").forEach(x=>x.classList.toggle("on",x===c));
+    renderBookings();
+  }
+});
+["bkFrom","bkTo","bkStatus","bkPay","bkSearch"].forEach(id=>{
+  $(id)?.addEventListener("input", ()=>renderBookings());
+  $(id)?.addEventListener("change", ()=>renderBookings());
+});
+$("bkViewList")?.addEventListener("click", ()=>{
+  BK_VIEW="list"; $("bkViewList").classList.add("on"); $("bkViewDay").classList.remove("on");
+  $("bkList").hidden=false; $("bkDay").hidden=true; renderBookings();
+});
+$("bkViewDay")?.addEventListener("click", ()=>{
+  BK_VIEW="day"; $("bkViewDay").classList.add("on"); $("bkViewList").classList.remove("on");
+  $("bkList").hidden=true; $("bkDay").hidden=false; renderTimeline();
+});
+$("bkViewList")?.classList.add("on");
+
+async function watchBookings(){
+  if(unsub){unsub();unsub=null;}
+  if(DEMO){cache=demo.bookings;renderAll();return;}
+  const {collection,query,orderBy,limit,onSnapshot}=fb.F;
+  const q=query(collection(fb.db,"bookings"),orderBy("date","desc"),limit(800));
+  unsub=onSnapshot(q,snap=>{
+    cache=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderAll();
+  },e=>{
+    $("bkList").innerHTML='<p class="empty">Couldn\'t load bookings: '+esc(e.message)+'</p>';
+    $("revBars").innerHTML='<p class="empty">'+esc(e.message)+'</p>';
+  });
+}
+function renderAll(){renderAnalytics();renderBookings();if(BK_VIEW==="day")renderTimeline();renderFood();}
+
+function renderAnalytics(){
+  readAnRange();
+  const rows=cache.filter(inPeriod);
+  const m=metrics(rows);
+  const pr = AN_COMPARE ? metrics(cache.filter(b=>inRange(b, ...Object.values(prevRange(RANGE.from,RANGE.to))))) : null;
+
+  $("kRev").textContent=inr(m.rev);
+  $("kRevS").textContent=`${m.live.length} active · ${m.cancelled.length} cancelled`;
+  $("kTable").textContent=inr(m.table);
+  $("kFood").textContent=inr(m.food);
+  $("kFoodS").textContent=m.gst?`GST billed ${inr(m.gst)}`:"food + GST";
+  $("kCnt").textContent=String(m.live.length);
+  $("kCntS").textContent=`${m.confirmed} open · ${m.done} done`;
+  $("kHrs").textContent=(Math.round(m.hrs*10)/10)+" h";
+  $("kAvg").textContent=inr(m.avg);
+  $("kDone").textContent=String(m.done);
+  $("kCancel").textContent=String(m.cancelled.length);
+  $("kGuests").textContent=String(m.guests);
+  $("kGst").textContent=inr(m.gst);
+  $("kCancelRate").textContent=m.cancelRate+"%";
+  $("kNoshow").textContent=`no-shows ${m.noshow.length}`;
+  $("kAttach").textContent=m.attach+"%";
+
+  // RevPAH — available hours = resources × open hours × days
+  const resCount = Math.max(activeResources(RESOURCES||FALLBACK_RESOURCES).length, 1);
+  const dayN = Math.max(daysInclusive(RANGE.from,RANGE.to).length,1);
+  const openHours = 16; // 10am–2am
+  const avail = resCount * openHours * dayN;
+  const revpah = avail ? m.rev/avail : 0;
+  if($("kRevPAH")) $("kRevPAH").textContent = `RevPAH ${inr(revpah)}/hr`;
+
+  if(pr){
+    deltaEl("dRev", m.rev, pr.rev, true);
+    deltaEl("dTable", m.table, pr.table, true);
+    deltaEl("dFood", m.food, pr.food, true);
+    deltaEl("dCnt", m.live.length, pr.live.length, false);
+    deltaEl("dHrs", Math.round(m.hrs*10)/10, Math.round(pr.hrs*10)/10, false);
+    deltaEl("dAvg", m.avg, pr.avg, true);
+  } else {
+    ["dRev","dTable","dFood","dCnt","dHrs","dAvg"].forEach(id=>{ const el=$(id); if(el){el.textContent=""; el.className="delta flat";}});
+  }
+
+  /* stacked daily bars */
+  const days=daysInclusive(RANGE.from,RANGE.to);
+  const showDays = days.length>45 ? days.filter((_,i)=>i%Math.ceil(days.length/45)===0 || i===days.length-1) : days;
+  const dayData=showDays.map(d=>{
+    const live=m.live.filter(b=>b.date===d);
+    return {d, table:live.reduce((a,b)=>a+tableTotal(b),0), food:live.reduce((a,b)=>a+foodTotal(b),0)};
+  });
+  const max=Math.max(...dayData.map(x=>x.table+x.food),1);
+  $("revBars").innerHTML=dayData.map(x=>{
+    const tot=x.table+x.food;
+    const h=Math.max(3,(tot/max)*100);
+    const fh = tot? (x.food/tot)*h : 0;
+    const th = h-fh;
+    return `<div class="bar" title="${x.d}: table ${inr(x.table)} · food ${inr(x.food)}">
+      <div style="width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:0">
+        <div style="height:${fh}%;background:linear-gradient(180deg,#57B87F,#1E7A4E);border-radius:6px 6px 0 0;min-height:${fh?1:0}px"></div>
+        <div style="height:${th}%;background:linear-gradient(180deg,var(--brass),#8F6E33);border-radius:${fh?0:6}px ${fh?0:6}px 2px 2px;min-height:${th?2:0}px"></div>
+      </div>
+      <div class="lbl">${days.length>14?x.d.slice(8):x.d.slice(5)}</div>
+    </div>`;
+  }).join("") || '<p class="empty">No days in range.</p>';
+
   const byType={};
-  live.forEach(b=>{const k=stationType(b.table);byType[k]=(byType[k]||0)+(b.total||0);});
+  m.live.forEach(b=>{const k=stationType(b.table||b.resource);byType[k]=(byType[k]||0)+(b.total||0);});
   const typeRows=Object.entries(byType).sort((a,b)=>b[1]-a[1]);
   const tmax=Math.max(...typeRows.map(x=>x[1]),1);
   $("typeBars").innerHTML=typeRows.length?typeRows.map(([k,v])=>`
     <div class="rowbar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${(v/tmax)*100}%"></div></div><span class="amt">${inr(v)}</span></div>`).join("")
     :'<p class="empty">No revenue in this period.</p>';
 
-  /* top stations */
   const byStation={};
-  live.forEach(b=>{byStation[b.table]=(byStation[b.table]||0)+(b.total||0);});
-  const stRows=Object.entries(byStation).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  const smax=Math.max(...stRows.map(x=>x[1]),1);
-  $("topStations").innerHTML=stRows.length?stRows.map(([k,v])=>`
-    <div class="rowbar"><span title="${esc(k)}">${esc(k.replace(" · "," · "))}</span><div class="track"><div class="fill" style="width:${(v/smax)*100}%"></div></div><span class="amt">${inr(v)}</span></div>`).join("")
-    :'<p class="empty">No station sales yet.</p>';
+  m.live.forEach(b=>{
+    const k=b.table||b.resource||"—";
+    if(!byStation[k]) byStation[k]={rev:0,hrs:0};
+    byStation[k].rev += b.total||0;
+    byStation[k].hrs += b.hours||0;
+  });
+  const stRows=Object.entries(byStation).sort((a,b)=>b[1].rev-a[1].rev).slice(0,8);
+  const smax=Math.max(...stRows.map(x=>x[1].rev),1);
+  $("topStations").innerHTML=stRows.length?stRows.map(([k,v])=>{
+    const rp = (v.hrs? v.rev/Math.max(v.hrs,0.5) : 0); // rough per sold hour
+    return `<div class="rowbar"><span title="${esc(k)}">${esc(k)}</span><div class="track"><div class="fill" style="width:${(v.rev/smax)*100}%"></div></div><span class="amt">${inr(v.rev)}<div style="font-size:9px;color:var(--muted)">${inr(rp)}/h</div></span></div>`;
+  }).join("") :'<p class="empty">No station sales yet.</p>';
 
-  /* top food */
   const foodMap={};
-  live.forEach(b=>{(b.food||[]).forEach(f=>{
+  m.live.forEach(b=>{(b.food||[]).forEach(f=>{
     const key=f.name||"Item";
     if(!foodMap[key])foodMap[key]={qty:0,rev:0};
     foodMap[key].qty+=f.qty||0;
     foodMap[key].rev+=(f.qty||0)*(f.price||0);
   });});
-  const fRows=Object.entries(foodMap).sort((a,b)=>b[1].rev-a[1].rev).slice(0,6);
-  const fmax=Math.max(...fRows.map(x=>x[1].rev),1);
+  // also pull from ORDER_CACHE if in range
+  (typeof ORDER_CACHE!=="undefined"?ORDER_CACHE:[]).filter(o=>o.date>=RANGE.from&&o.date<=RANGE.to).forEach(o=>{
+    (o.items||[]).forEach(f=>{
+      const key=f.name||"Item";
+      if(!foodMap[key])foodMap[key]={qty:0,rev:0};
+      foodMap[key].qty+=f.qty||0;
+      foodMap[key].rev+=(f.qty||0)*(f.price||0);
+    });
+  });
+  const fRows=Object.entries(foodMap).sort((a,b)=> FOOD_SORT==="qty" ? b[1].qty-a[1].qty : b[1].rev-a[1].rev).slice(0,8);
+  const fmax=Math.max(...fRows.map(x=> FOOD_SORT==="qty"?x[1].qty:x[1].rev),1);
   $("topFood").innerHTML=fRows.length?fRows.map(([k,v])=>`
-    <div class="rowbar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${(v.rev/fmax)*100}%"></div></div><span class="amt">${v.qty}×</span></div>`).join("")
-    :'<p class="empty">No food pre-orders in this period.</p>';
+    <div class="rowbar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${((FOOD_SORT==="qty"?v.qty:v.rev)/fmax)*100}%"></div></div><span class="amt">${FOOD_SORT==="qty"?v.qty+"×":inr(v.rev)}</span></div>`).join("")
+    :'<p class="empty">No food in this period.</p>';
+
+  /* DOW bars */
+  const dow=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const dowRev=[0,0,0,0,0,0,0];
+  m.live.forEach(b=>{ const d=new Date(b.date+"T12:00:00"); dowRev[d.getDay()]+=(b.total||0); });
+  const dmax=Math.max(...dowRev,1);
+  $("dowBars").innerHTML=dow.map((lab,i)=>`
+    <div class="bar" title="${lab}: ${inr(dowRev[i])}">
+      <div class="fill" style="height:${Math.max(3,(dowRev[i]/dmax)*100)}%"></div>
+      <div class="lbl">${lab}</div>
+    </div>`).join("");
+
+  /* new vs returning — first booking ever before range start = returning */
+  const uids = [...new Set(m.live.map(b=>b.uid).filter(u=>u&&u!=="walkin"&&!String(u).startsWith("phone-")))];
+  let neu=0, ret=0;
+  for(const uid of uids){
+    const first = cache.filter(b=>b.uid===uid && b.status!=="cancelled").map(b=>b.date).sort()[0];
+    if(first && first < RANGE.from) ret++; else neu++;
+  }
+  if($("kNew")) $("kNew").textContent=String(neu);
+  if($("kRet")) $("kRet").textContent=String(ret);
+  if($("kNewRet")) $("kNewRet").textContent=`${neu} new · ${ret} returning`;
+  if($("anRangeHint")) $("anRangeHint").textContent=`${RANGE.from} → ${RANGE.to} · ${dayN} day(s) · ${resCount} resources · ${openHours}h open`;
+
+  /* heatmap */
+  renderHeatmap(m.live, dayN);
+}
+
+function renderHeatmap(live, dayN){
+  const resources = activeResources(RESOURCES?.length?RESOURCES:FALLBACK_RESOURCES.map(r=>normalizeResource(r.id,r)));
+  const hours=[]; for(let h=10;h<=25;h+=1) hours.push(h);
+  const counts={}; // key res|h
+  live.forEach(b=>{
+    const rid=b.resourceId || b.table || "?";
+    const start=b.startH||0, end=start+(b.hours||0);
+    for(const h of hours){
+      if(h+1 > start && h < end) counts[rid+"|"+h]=(counts[rid+"|"+h]||0)+1;
+    }
+  });
+  const max=Math.max(...Object.values(counts),1);
+  let html=`<table><thead><tr><th class="stub">Resource</th>${hours.map(h=>`<th>${fmtH(h).replace(" ","")}</th>`).join("")}</tr></thead><tbody>`;
+  for(const r of resources){
+    html+=`<tr><td class="stub">${esc(r.name)}</td>`;
+    for(const h of hours){
+      const c=counts[(r.id||r.name)+"|"+h]||counts[r.name+"|"+h]||0;
+      // also try match by name
+      const c2 = c || Object.entries(counts).filter(([k,v])=>k.endsWith("|"+h) && k.startsWith(r.name)).reduce((a,[,v])=>a+v,0);
+      const val=c||c2;
+      const pct=dayN? val/dayN : 0;
+      const alpha=Math.min(0.85, 0.08+pct*0.9);
+      html+=`<td style="background:rgba(203,164,92,${val?alpha:0})" title="${esc(r.name)} ${fmtH(h)}: ${val}/${dayN} days">${val?Math.round(pct*100):""}</td>`;
+    }
+    html+=`</tr>`;
+  }
+  html+=`</tbody></table>`;
+  $("heatMap").innerHTML=html;
 }
 
 function renderBookings(){
   const t=todayStr();
-  let list=[...cache];
-  if(FILTER==="today")list=list.filter(b=>b.date===t);
-  else if(FILTER==="upcoming")list=list.filter(b=>b.date>=t&&b.status==="confirmed");
-  else if(FILTER==="past")list=list.filter(b=>b.date<t||b.status==="completed"||b.status==="cancelled");
-  else if(FILTER==="completed")list=list.filter(b=>b.status==="completed");
-  else if(FILTER==="cancelled")list=list.filter(b=>b.status==="cancelled");
+  let list=filteredBookings();
   list.sort((a,b)=>a.date===b.date?(a.startH-b.startH):(a.date<b.date?1:-1));
-  $("bkList").innerHTML=list.length?list.map(b=>`
+
+  const live=list.filter(active);
+  const hrs=live.reduce((a,b)=>a+(b.hours||0),0);
+  const rev=live.reduce((a,b)=>a+(b.total||0),0);
+  const canc=list.filter(b=>b.status==="cancelled").length;
+  $("bkSum").innerHTML=`<b>${list.length}</b> bookings · <b>${Math.round(hrs*10)/10} hrs</b> · <b>${inr(rev)}</b> · <b>${canc}</b> cancelled`;
+
+  if(BK_VIEW==="day"){ renderTimeline(); return; }
+
+  // group by date
+  const byDay={};
+  list.forEach(b=>{(byDay[b.date]||=[]).push(b);});
+  const dates=Object.keys(byDay).sort((a,b)=>a<b?1:-1);
+  let html="";
+  for(const d of dates){
+    const rows=byDay[d];
+    const dayRev=rows.filter(active).reduce((a,b)=>a+(b.total||0),0);
+    html+=`<div class="dayh"><span class="d">${d===t?"Today":d}</span><span class="num">${rows.length} · ${inr(dayRev)}</span></div>`;
+    html+=rows.map(b=>`
     <div class="brow">
       <div><b class="num">${esc(b.code)||"—"}</b><div class="c">${esc(b.name)} ${b.phone?("· "+esc(b.phone)):""}</div></div>
-      <div class="hide-m">${esc(b.table)}${b.guests?` · ${b.guests} guests`:""}
-        <div class="c">${b.date===t?"Today":b.date}, ${fmtH(b.startH)}–${fmtH(b.startH+b.hours)}
-          · table ${inr(tableTotal(b))}${foodTotal(b)?` · food ${inr(foodTotal(b))}`:""}</div>
+      <div class="hide-m">${esc(b.table||b.resource)}${b.guests?` · ${b.guests} guests`:""}
+        <div class="c">${fmtH(b.startH)}–${fmtH(b.startH+b.hours)} · ${esc(b.source||"web")}
+          · table ${inr(tableTotal(b))}${foodTotal(b)?` · food ${inr(foodTotal(b))}`:""}
+          · ${isPaid(b)?"paid":"unpaid"}</div>
       </div>
       <div class="hide-m num">${inr(b.total)}</div>
       <span class="status ${b.status==="confirmed"?"ok":b.status==="completed"?"warn":"bad"}">${(b.status||"").toUpperCase()}</span>
       <div class="acts">
         ${b.status==="confirmed"?`<button class="btn tiny" data-act="completed" data-id="${b.id}">Complete</button>
+        <button class="btn tiny" data-act="noshow" data-id="${b.id}">No-show</button>
         <button class="btn tiny stop" data-act="cancelled" data-id="${b.id}">Cancel</button>`:""}
+        ${b.status==="confirmed"||b.status==="completed"?`<button class="btn tiny ghost" data-paid="${b.id}" data-to="${isPaid(b)?"0":"1"}">${isPaid(b)?"Unpaid":"Paid"}</button>`:""}
+        <a class="btn tiny ghost" href="print.html?booking=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">Bill</a>
       </div>
-    </div>`).join(""):'<p class="empty">No bookings in this filter.</p>';
+    </div>`).join("");
+  }
+  $("bkList").innerHTML=html || '<p class="empty">No bookings in this filter.</p>';
 }
 
+function renderTimeline(){
+  const d=$("tlDate")?.value || todayStr();
+  const resources=activeResources(RESOURCES?.length?RESOURCES:FALLBACK_RESOURCES.map(r=>normalizeResource(r.id,r)));
+  const hours=[]; for(let h=10;h<=25;h++) hours.push(h);
+  const dayBks=cache.filter(b=>b.date===d && b.status!=="cancelled");
+  let html=`<div class="tl"><div class="tl-head"><div class="tl-lab">Resource</div>${hours.map(h=>`<div>${fmtH(h).replace(":00","")}</div>`).join("")}</div>`;
+  for(const r of resources){
+    html+=`<div class="tl-row" data-rid="${esc(r.id)}" data-rname="${esc(r.name)}"><div class="tl-lab">${esc(r.name)}</div>`;
+    for(const h of hours){
+      html+=`<div class="tl-block" data-h="${h}" style="position:relative">`;
+      // blocks starting in this hour
+      const hits=dayBks.filter(b=>{
+        const rid=b.resourceId||matchResourceId(resources,b.table||b.resource);
+        return (rid===r.id || b.table===r.name) && Math.floor(b.startH)===h;
+      });
+      for(const b of hits){
+        const left= ((b.startH%1)*100);
+        const width=Math.min(100*(b.hours||1), (26-b.startH)*100); // rough across cells — use multi-col span via width relative to 1h cell
+        const w = (b.hours||1)*100;
+        html+=`<div class="blk" style="left:${left}%;width:${w}%;" title="${esc(b.code)} ${esc(b.name)}">${esc(b.code||b.name||"")}</div>`;
+      }
+      html+=`</div>`;
+    }
+    html+=`</div>`;
+  }
+  html+=`</div>`;
+  $("tlGrid").innerHTML=html;
+}
+$("tlDate")?.addEventListener("change", renderTimeline);
+$("tlGrid")?.addEventListener("click", e=>{
+  const cell=e.target.closest(".tl-block");
+  if(!cell || e.target.closest(".blk")) return;
+  const row=cell.closest(".tl-row");
+  openNewBooking({
+    resourceId: row.dataset.rid,
+    date: $("tlDate").value,
+    startH: +cell.dataset.h
+  });
+});
+
+$("bkCsv")?.addEventListener("click", ()=>{
+  const list=filteredBookings();
+  const cols=["code","name","phone","table","date","startH","hours","status","total","tableAmt","foodAmt","gst","payMethod","paid","source"];
+  const lines=[cols.join(",")];
+  for(const b of list){
+    lines.push(cols.map(c=>{
+      let v=b[c];
+      if(c==="paid") v=isPaid(b)?"yes":"no";
+      if(v==null) v="";
+      return `"${String(v).replace(/"/g,'""')}"`;
+    }).join(","));
+  }
+  const blob=new Blob([lines.join("\n")],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`bookings-${RANGE.from}-${RANGE.to}.csv`;
+  a.click();
+});
+
+function openNewBooking(pre={}){
+  const resources=activeResources(RESOURCES?.length?RESOURCES:FALLBACK_RESOURCES.map(r=>normalizeResource(r.id,r)));
+  $("nbRes").innerHTML=resources.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${inr(r.rate)}/hr</option>`).join("");
+  if(pre.resourceId) $("nbRes").value=pre.resourceId;
+  $("nbDate").value=pre.date||todayStr();
+  $("nbStart").value=pre.startH??18;
+  $("nbHours").value=1;
+  $("nbName").value=""; $("nbPhone").value="";
+  $("nbErr").classList.remove("on");
+  $("nbOv").classList.add("on");
+}
+$("bkNew")?.addEventListener("click", ()=>openNewBooking());
+$("nbCancel")?.addEventListener("click", ()=>$("nbOv").classList.remove("on"));
+$("nbOv")?.addEventListener("click", e=>{ if(e.target===$("nbOv")) $("nbOv").classList.remove("on"); });
+
+$("nbSave")?.addEventListener("click", async ()=>{
+  const err=$("nbErr"); err.classList.remove("on");
+  const name=$("nbName").value.trim(), phone=$("nbPhone").value.replace(/\s+/g,"");
+  if(!name){ err.textContent="Name required"; err.classList.add("on"); return; }
+  const resources=activeResources(RESOURCES?.length?RESOURCES:FALLBACK_RESOURCES.map(r=>normalizeResource(r.id,r)));
+  const r=resources.find(x=>x.id===$("nbRes").value);
+  if(!r){ err.textContent="Pick a resource"; err.classList.add("on"); return; }
+  const date=$("nbDate").value, startH=+$("nbStart").value, hours=+$("nbHours").value;
+  if(!date || !(startH>=10) || !(hours>0)){ err.textContent="Check date / start / hours"; err.classList.add("on"); return; }
+  if(startH+hours>CLOSE_H){ err.textContent="Finishes after closing (2 am)"; err.classList.add("on"); return; }
+  const clash=cache.some(b=>b.date===date && b.status==="confirmed" && (b.resourceId===r.id||b.table===r.name) && startH<(b.startH+b.hours) && b.startH<(startH+hours));
+  if(clash){ err.textContent="Clash with an existing booking"; err.classList.add("on"); return; }
+  let amt=r.rate*hours, disc=0;
+  try{
+    const tc=tableCharge(date,startH,hours,r, RATE_RULES||[]);
+    amt=tc.amt; disc=tc.disc||0;
+  }catch(_){ }
+  const guests = r.type==="lounge" ? (+$("nbGuests").value||4) : null;
+  const rec={
+    code:"RR-"+Math.floor(1000+Math.random()*9000),
+    name, phone, email:"",
+    table:r.name, resource:r.name, resourceId:r.id, type:r.type, rate:r.rate,
+    date, startH, hours, guests,
+    tableAmt:amt, discount:disc, food:[], foodAmt:0, gst:0, total:amt,
+    payMethod:$("nbPay").value, paid:$("nbPay").value==="online",
+    status:"confirmed", source:$("nbSource").value,
+    uid: "phone-"+(phone||Date.now())
+  };
+  try{
+    if(DEMO){ rec.id="p"+Date.now(); demo.bookings.unshift(rec); }
+    else{
+      const {collection,addDoc,setDoc,doc,serverTimestamp}=fb.F;
+      rec.createdAt=serverTimestamp();
+      const ref=await addDoc(collection(fb.db,"bookings"),rec);
+      await setDoc(doc(fb.db,"slots",ref.id),{table:rec.table,resource:rec.resource,resourceId:rec.resourceId,date:rec.date,startH:rec.startH,hours:rec.hours,status:rec.status});
+    }
+    $("nbOv").classList.remove("on");
+    renderAll();
+  }catch(e){ err.textContent=e.message; err.classList.add("on"); }
+});
+
 $("bkList").onclick=async e=>{
-  const b=e.target.closest("[data-act]");if(!b)return;
-  if(b.dataset.act==="cancelled"&&!confirm("Cancel this booking?"))return;
+  const b=e.target.closest("[data-act]");
+  const p=e.target.closest("[data-paid]");
+  if(p){
+    const paid=p.dataset.to==="1";
+    if(DEMO){ const x=demo.bookings.find(k=>k.id===p.dataset.paid); if(x){x.paid=paid; if(paid)x.payMethod=x.payMethod||"online";} renderAll(); return; }
+    const {doc,updateDoc}=fb.F;
+    await updateDoc(doc(fb.db,"bookings",p.dataset.paid),{paid, payMethod: paid?"online":"venue"});
+    return;
+  }
+  if(!b)return;
+  if(b.dataset.act==="cancelled"){
+    const reason=prompt("Cancel reason?");
+    if(reason===null)return;
+    if(DEMO){const x=demo.bookings.find(k=>k.id===b.dataset.id);if(x){x.status="cancelled";x.cancelReason=reason;}renderAll();return;}
+    const {doc,updateDoc,deleteDoc,serverTimestamp}=fb.F;
+    await updateDoc(doc(fb.db,"bookings",b.dataset.id),{status:"cancelled",cancelReason:reason||"staff",cancelledAt:serverTimestamp()});
+    try{await deleteDoc(doc(fb.db,"slots",b.dataset.id));}catch(_){}
+    return;
+  }
   if(DEMO){const x=demo.bookings.find(k=>k.id===b.dataset.id);if(x)x.status=b.dataset.act;renderAll();return;}
   const {doc,updateDoc}=fb.F;
-  await updateDoc(doc(fb.db,"bookings",b.dataset.id),{status:b.dataset.act});
+  await updateDoc(doc(fb.db,"bookings",b.dataset.id),{status:b.dataset.act, ...(b.dataset.act==="completed"?{paid:true}:{})});
   try{await updateDoc(doc(fb.db,"slots",b.dataset.id),{status:b.dataset.act});}catch(_){}
 };
 
+let ORDER_CACHE = [];
+let ORDER_FILTER = "today";
+let ordersUnsub = null;
+
+function watchOrders(){
+  if(DEMO){
+    ORDER_CACHE = cache.filter(b => (b.food||[]).length).map((b,i)=>({
+      id:"demo-o"+i, bookingId:b.id, resource:b.table, kot:10+i, items:b.food,
+      amount:foodTotal(b), gst:b.gst||0, status:b.status==="completed"?"served":"placed",
+      date:b.date, station:"kitchen"
+    }));
+    renderFood();
+    return;
+  }
+  if(!fb) return;
+  const {collection,query,orderBy,limit,onSnapshot,where}=fb.F;
+  if(ordersUnsub) ordersUnsub();
+  // today-scoped for kitchen speed; "all" still uses recent limit
+  const q = query(collection(fb.db,"orders"), orderBy("date","desc"), limit(200));
+  ordersUnsub = onSnapshot(q, snap=>{
+    ORDER_CACHE = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderFood();
+  }, e=>{
+    $("foodList").innerHTML = `<p class="empty">Orders load failed: ${esc(e.message)}. If index is building, wait a minute.</p>`;
+  });
+}
+
+$("orderFilter")?.addEventListener("click", e=>{
+  const c=e.target.closest(".chip"); if(!c) return;
+  ORDER_FILTER=c.dataset.of;
+  document.querySelectorAll("#orderFilter .chip").forEach(x=>x.classList.toggle("on",x===c));
+  renderFood();
+});
+
 function renderFood(){
-  const live=cache.filter(inPeriod).filter(active);
-  const orders=live.filter(b=>foodTotal(b)>0||(b.food&&b.food.length));
-  const items=orders.reduce((a,b)=>a+(b.food||[]).reduce((x,f)=>x+(f.qty||0),0),0);
-  const rev=orders.reduce((a,b)=>a+foodTotal(b),0);
+  const t = todayStr();
+  let list = [...ORDER_CACHE];
+  if(ORDER_FILTER==="today") list = list.filter(o=>o.date===t);
+  else if(ORDER_FILTER==="open") list = list.filter(o=>["placed","preparing","ready"].includes(o.status));
+  const open = ORDER_CACHE.filter(o=>o.date===t && ["placed","preparing","ready"].includes(o.status));
+  const periodList = list;
+  const items = periodList.reduce((a,o)=>a+(o.items||[]).reduce((x,f)=>x+(f.qty||0),0),0);
+  const rev = periodList.reduce((a,o)=>a+(o.amount||0),0);
   $("fRev").textContent=inr(rev);
-  $("fCnt").textContent=String(orders.length);
+  $("fCnt").textContent=String(periodList.length);
   $("fItems").textContent=String(items);
-  $("foodList").innerHTML=orders.length?orders.sort((a,b)=>a.date===b.date?(b.startH-a.startH):(a.date<b.date?1:-1)).map(b=>`
+  if($("fOpen")) $("fOpen").textContent=String(open.length);
+  $("foodList").innerHTML = periodList.length ? periodList.sort((a,b)=>{
+    if(a.date!==b.date) return a.date<b.date?1:-1;
+    return (b.kot||0)-(a.kot||0);
+  }).map(o=>`
     <div style="padding:12px 2px;border-bottom:1px solid var(--line)">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <div><b class="num">${esc(b.code)}</b> · ${esc(b.name||"Guest")}<div class="c" style="color:var(--muted);font-size:12px;margin-top:2px">${esc(b.table)} · ${b.date===todayStr()?"Today":b.date}, ${fmtH(b.startH)}</div></div>
-        <div class="num" style="color:var(--brass-soft)">${inr(foodTotal(b))}${b.gst?` <span style="color:var(--muted);font-size:11px">+GST ${inr(b.gst)}</span>`:""}</div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+        <div>
+          <b style="font-size:15px">${esc(o.resource||"—")}</b>
+          <div class="c" style="color:var(--muted);font-size:12px;margin-top:2px">
+            <span class="num">KOT #${o.kot||"—"}</span> · ${o.date===t?"Today":esc(o.date)} · ${esc(o.station||"kitchen")} · ${esc(o.source||"")}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="status ${o.status==="served"||o.status==="ready"?"ok":o.status==="cancelled"?"bad":"warn"}">${(o.status||"").toUpperCase()}</span>
+          <span class="num" style="color:var(--brass-soft)">${inr(o.amount||0)}</span>
+        </div>
       </div>
-      <div style="margin-top:8px">${(b.food||[]).map(f=>`
-        <div class="foodrow"><div>${esc(f.name)}<div class="c">@ ${inr(f.price)}</div></div><div class="num">${f.qty}×</div><div class="num">${inr((f.qty||0)*(f.price||0))}</div><div></div></div>`).join("")||'<p class="empty" style="padding:4px 0">Food amount recorded without line items.</p>'}
+      <div style="margin-top:8px">${(o.items||[]).map(f=>`
+        <div class="foodrow"><div>${esc(f.name)}${f.variant?` · ${esc(f.variant)}`:""}<div class="c">${esc(f.station||"")} @ ${inr(f.price)}</div></div><div class="num">${f.qty}×</div><div class="num">${inr((f.qty||0)*(f.price||0))}</div><div></div></div>`).join("")||'<p class="empty" style="padding:4px 0">No line items.</p>'}
       </div>
-    </div>`).join(""):'<p class="empty">No food pre-orders in this period. Food attached to bookings will show here.</p>';
+      ${["placed","preparing","ready"].includes(o.status)?`<div class="acts" style="margin-top:8px">
+        ${o.status==="placed"?`<button class="btn tiny" data-ostatus="preparing" data-oid="${o.id}">Start</button>`:""}
+        ${o.status==="preparing"?`<button class="btn tiny" data-ostatus="ready" data-oid="${o.id}">Ready</button>`:""}
+        ${o.status==="ready"?`<button class="btn tiny brass" data-ostatus="served" data-oid="${o.id}">Served</button>`:""}
+      </div>`:""}
+    </div>`).join("") : '<p class="empty">No kitchen tickets in this filter yet. New food orders appear here live.</p>';
+}
+
+$("foodList").addEventListener("click", async e=>{
+  const btn = e.target.closest("[data-ostatus]");
+  if(!btn || DEMO) return;
+  const {doc,updateDoc,serverTimestamp}=fb.F;
+  const status = btn.dataset.ostatus;
+  const patch = { status };
+  if(status==="ready") patch.readyAt = serverTimestamp();
+  if(status==="served") patch.servedAt = serverTimestamp();
+  await updateDoc(doc(fb.db,"orders",btn.dataset.oid), patch);
+});
+
+$("migrateOrders")?.addEventListener("click", async ()=>{
+  if(DEMO){ alert("Demo mode"); return; }
+  $("foodHint").textContent = "Migrating…";
+  try{
+    const n = await migrateFoodArraysToOrders(fb.db, fb.F, cache);
+    $("foodHint").textContent = `Migrated ${n} legacy food array(s) into orders (status: served).`;
+  }catch(e){
+    $("foodHint").textContent = "Migration failed: " + (e.message||e);
+  }
+});
+
+$("backfillCustomers")?.addEventListener("click", async ()=>{
+  if(DEMO){ alert("Demo mode"); return; }
+  $("foodHint").textContent = "Backfilling customers…";
+  try{
+    const n = await backfillCustomersFromBookings(fb.db, fb.F, cache);
+    $("foodHint").textContent = `Synced ${n} customer profile(s) from bookings.`;
+  }catch(e){
+    $("foodHint").textContent = "Customer backfill failed: " + (e.message||e);
+  }
+});
+
+
+/* ---------------- resources + rate rules (Phase 1) ---------------- */
+let RESOURCES = FALLBACK_RESOURCES.map(r => normalizeResource(r.id, r));
+let RATE_RULES = [];
+let editingResId = null;
+
+async function refreshResourcesUI(){
+  if(!DEMO && fb){
+    RESOURCES = await loadResources(fb.db, fb.F);
+    RATE_RULES = await loadRateRules(fb.db, fb.F);
+  } else {
+    RESOURCES = FALLBACK_RESOURCES.map(r => normalizeResource(r.id, r));
+    RATE_RULES = [{ id:"happy-hours", scope:"all", days:[1,2,3,4,5], fromH:12, toH:16, kind:"percent", value:20, label:"Happy hours", active:true }];
+  }
+  const active = activeResources(RESOURCES);
+  sess.length = 0;
+  active.forEach(r => sess.push({ name:r.name, rate:r.rate, id:r.id, sec:0, run:false }));
+  renderSess();
+  renderResList();
+  renderRateList();
+}
+
+function renderResList(){
+  const list = [...RESOURCES].sort((a,b)=>(a.sort??0)-(b.sort??0));
+  $("resList").innerHTML = list.length ? list.map(r => `
+    <div class="brow" style="grid-template-columns:1.4fr 1fr auto auto">
+      <div><b>${esc(r.name)}</b><div class="c">${esc(r.type)} · ${esc(r.meta||"—")}${r.minGuests?` · guests ${r.minGuests}–${r.maxGuests}`:""}</div></div>
+      <div class="num">${inr(r.rate)}/hr<div class="c">sort ${r.sort??"—"}</div></div>
+      <span class="status ${r.status==="active"?"ok":r.status==="maintenance"?"warn":"bad"}">${(r.status||"active").toUpperCase()}</span>
+      <div class="acts">
+        <button class="btn tiny" data-redit="${r.id}">Edit</button>
+        ${r.status!=="maintenance"?`<button class="btn tiny ghost" data-rmaint="${r.id}">Maintenance</button>`:`<button class="btn tiny" data-ract="${r.id}">Activate</button>`}
+        ${r.status!=="archived"?`<button class="btn tiny stop" data-rarch="${r.id}">Archive</button>`:""}
+      </div>
+    </div>`).join("") : '<p class="empty">No resources — click Import.</p>';
+}
+
+function renderRateList(){
+  $("rateList").innerHTML = RATE_RULES.length ? RATE_RULES.map(r => `
+    <div class="brow" style="grid-template-columns:1.6fr 1fr auto">
+      <div><b>${esc(r.label||r.id)}</b><div class="c">scope ${esc(r.scope)} · days ${(r.days||[]).join(",") || "all"} · ${r.fromH}:00–${r.toH}:00</div></div>
+      <div class="num">${r.kind==="percent"?(r.value+"% off"):("−"+inr(r.value))}</div>
+      <span class="status ${r.active!==false?"ok":"bad"}">${r.active!==false?"ACTIVE":"OFF"}</span>
+    </div>`).join("") : '<p class="empty">No rate rules — seed happy hours.</p>';
+}
+
+$("resImport").onclick=async()=>{
+  if(DEMO){alert("Demo mode — import needs live Firebase.");return;}
+  $("resHint").textContent="Importing…";
+  const n=await importFallbackResources(fb.db, fb.F);
+  await refreshResourcesUI();
+  $("resHint").textContent=`Imported ${n} resources. Website will pick them up on refresh.`;
+};
+$("rateImport").onclick=async()=>{
+  if(DEMO){alert("Demo mode — seed needs live Firebase.");return;}
+  await importFallbackRateRules(fb.db, fb.F);
+  await refreshResourcesUI();
+  $("resHint").textContent="Happy-hour rule seeded (Mon–Fri 12–4 pm, 20% off, all resources).";
+};
+
+function openResModal(res){
+  editingResId = res?.id || null;
+  $("resModalTitle").textContent = res ? "Edit resource" : "Add resource";
+  $("rName").value = res?.name || "";
+  $("rType").value = res?.type || "pool";
+  $("rRate").value = res?.rate ?? 200;
+  $("rMeta").value = res?.meta || "";
+  $("rCta").value = res?.cta || "Book this table";
+  $("rSort").value = res?.sort ?? 100;
+  $("rMinG").value = res?.minGuests ?? 2;
+  $("rMaxG").value = res?.maxGuests ?? 8;
+  $("rStatus").value = res?.status || "active";
+  $("rGuestFields").style.opacity = ($("rType").value==="lounge") ? "1" : ".45";
+  $("resModal").style.display="flex";
+}
+$("resAdd").onclick=()=>openResModal(null);
+$("rCancel").onclick=()=>{$("resModal").style.display="none";editingResId=null;};
+$("rType").onchange=()=>{$("rGuestFields").style.opacity=($("rType").value==="lounge")?"1":".45";};
+
+$("rSave").onclick=async()=>{
+  if(DEMO){alert("Demo mode.");return;}
+  const type=$("rType").value;
+  const payload={
+    name:$("rName").value.trim(),
+    type,
+    rate:Number($("rRate").value)||0,
+    meta:$("rMeta").value.trim(),
+    cta:$("rCta").value.trim()||"Book",
+    sort:Number($("rSort").value)||100,
+    status:$("rStatus").value,
+    minHours:1,
+    maxHours:4,
+    minGuests: type==="lounge" ? Number($("rMinG").value)||2 : null,
+    maxGuests: type==="lounge" ? Number($("rMaxG").value)||8 : null,
+    updatedAt: fb.F.serverTimestamp(),
+  };
+  if(!payload.name){alert("Name required");return;}
+  const {doc,setDoc}=fb.F;
+  if(editingResId){
+    await setDoc(doc(fb.db,"resources",editingResId), payload, {merge:true});
+  } else {
+    payload.createdAt = fb.F.serverTimestamp();
+    const id = payload.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40) || "resource";
+    await setDoc(doc(fb.db,"resources",id), payload, {merge:true});
+  }
+  $("resModal").style.display="none";editingResId=null;
+  await refreshResourcesUI();
+};
+
+$("resList").onclick=async e=>{
+  const edit=e.target.closest("[data-redit]");
+  const maint=e.target.closest("[data-rmaint]");
+  const act=e.target.closest("[data-ract]");
+  const arch=e.target.closest("[data-rarch]");
+  if(edit){
+    const r=RESOURCES.find(x=>x.id===edit.dataset.redit);
+    if(r) openResModal(r);
+    return;
+  }
+  if(DEMO){alert("Demo mode.");return;}
+  const {doc,updateDoc}=fb.F;
+  if(maint){
+    const r=RESOURCES.find(x=>x.id===maint.dataset.rmaint);
+    const future=cache.filter(b=>b.resourceId===maint.dataset.rmaint && b.date>=todayStr() && b.status==="confirmed");
+    if(future.length && !confirm(`${future.length} upcoming booking(s) on ${r?.name}. Still set maintenance?`)) return;
+    await updateDoc(doc(fb.db,"resources",maint.dataset.rmaint),{status:"maintenance"});
+    await refreshResourcesUI();
+  }
+  if(act){ await updateDoc(doc(fb.db,"resources",act.dataset.ract),{status:"active"}); await refreshResourcesUI(); }
+  if(arch){
+    const r=RESOURCES.find(x=>x.id===arch.dataset.rarch);
+    const future=cache.filter(b=>b.resourceId===arch.dataset.rarch && b.date>=todayStr() && b.status==="confirmed");
+    if(future.length){ alert(`Cannot archive — ${future.length} upcoming booking(s) on ${r?.name}. Move or cancel them first.`); return; }
+    if(!confirm(`Archive ${r?.name}? It will hide from the website.`)) return;
+    await updateDoc(doc(fb.db,"resources",arch.dataset.rarch),{status:"archived"});
+    await refreshResourcesUI();
+  }
+};
+
+$("resBackfill").onclick=async()=>{
+  if(DEMO){alert("Demo mode.");return;}
+  const resources = await loadResources(fb.db, fb.F);
+  const {collection,getDocs,doc,updateDoc,limit,query,orderBy}=fb.F;
+  const snap = await getDocs(query(collection(fb.db,"bookings"), orderBy("date","desc"), limit(400)));
+  let n=0;
+  for(const d of snap.docs){
+    const b=d.data();
+    if(b.resourceId) continue;
+    const rid=matchResourceId(resources, b.table||b.resource);
+    if(!rid) continue;
+    await updateDoc(doc(fb.db,"bookings",d.id),{resourceId:rid, resource:b.table||b.resource||""});
+    try{ await updateDoc(doc(fb.db,"slots",d.id),{resourceId:rid, resource:b.table||b.resource||""}); }catch(_){}
+    n++;
+  }
+  $("resHint").textContent=`Backfilled resourceId on ${n} booking(s).`;
 }
 
 /* walk-in timers */
-const sess=TABLES.map(t=>({...t,sec:0,run:false}));
+const sess=TABLES.map(t=>({...t,sec:0,run:false,id:t.id}));
 function renderSess(){
   $("sessions").innerHTML=sess.map((s,i)=>`
     <div class="sess">
@@ -570,7 +1482,7 @@ $("sessions").onclick=async e=>{
   if(tgl){const s=sess[+tgl.dataset.s];s.run=!s.run;if(s.run&&!s.startH){const n=new Date();s.startH=n.getHours()+(n.getMinutes()>=30?.5:0);}renderSess();return;}
   if(save){const s=sess[+save.dataset.save];
     const hours=Math.max(.5,Math.round(s.sec/1800)/2), total=Math.ceil(s.rate*s.sec/3600);
-    const rec={code:"WLK-"+Math.floor(100+Math.random()*900),name:"Walk-in",phone:"",table:s.name,rate:s.rate,
+    const rec={code:"WLK-"+Math.floor(100+Math.random()*900),name:"Walk-in",phone:"",table:s.name,resourceId:s.id||null,resource:s.name,rate:s.rate,
       date:todayStr(),startH:s.startH||12,hours,total,tableAmt:total,foodAmt:0,gst:0,food:[],payMethod:"venue",status:"completed",uid:"walkin"};
     if(DEMO){rec.id="w"+Date.now();demo.bookings.unshift(rec);renderAll();}
     else{
@@ -625,7 +1537,415 @@ $("seedBtn").onclick=async()=>{
   alert("Bowlman menu seeded — 28 items.");
 };
 
+
+/* ===== Phase 6–8: customers, ops, settings ===== */
+let CUST=[], CUST_SEL=null, CU_LAPSED=false, CU_BANNED=false, CU_SORT="recency";
+let EXPENSES=[], SHIFTS=[];
+
+function watchCustomers(){
+  if(DEMO){
+    const map={};
+    cache.forEach(b=>{
+      const id=b.uid||("p-"+b.phone||b.name);
+      if(!map[id]) map[id]={id,name:b.name,phone:b.phone||"",email:"",visits:0,totalSpend:0,lastSeen:b.date,banned:false,notes:"",loyaltyCredits:0};
+      map[id].visits++; map[id].totalSpend+=(b.total||0);
+      if(b.date>map[id].lastSeen) map[id].lastSeen=b.date;
+    });
+    CUST=Object.values(map); renderCustomers(); return;
+  }
+  if(!fb) return;
+  const {collection,onSnapshot}=fb.F;
+  onSnapshot(collection(fb.db,"customers"), snap=>{
+    CUST=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderCustomers();
+    if($("panel-users")?.classList.contains("on")) refreshUsers();
+  }, e=>{ $("cuList").innerHTML=`<p class="empty">${esc(e.message)}</p>`; });
+}
+
+function custListFiltered(){
+  let list=[...CUST];
+  const q=($("cuSearch")?.value||"").trim().toLowerCase();
+  if(q) list=list.filter(c=>[c.name,c.phone,c.email,c.id].join(" ").toLowerCase().includes(q));
+  if(CU_BANNED) list=list.filter(c=>c.banned);
+  if(CU_LAPSED){
+    const cut=shiftDate(todayStr(),-30);
+    list=list.filter(c=>(c.lastSeen||"")<cut && !c.banned);
+  }
+  if(CU_SORT==="spend") list.sort((a,b)=>(b.totalSpend||0)-(a.totalSpend||0));
+  else if(CU_SORT==="visits") list.sort((a,b)=>(b.visits||0)-(a.visits||0));
+  else list.sort((a,b)=>(a.lastSeen||"")<(b.lastSeen||"")?1:-1);
+  return list;
+}
+
+function renderCustomers(){
+  if(!$("cuList")) return;
+  const list=custListFiltered();
+  $("cuList").innerHTML=list.length?list.map(c=>`
+    <div class="curow ${CUST_SEL===c.id?"on":""}" data-cuid="${esc(c.id)}">
+      <div><b>${esc(c.name||"Guest")}</b>${c.banned?' <span class="status bad">BANNED</span>':""}
+        <div class="c">${esc(c.phone||"—")} · ${esc(c.email||"")}</div>
+        <div class="c">Last ${esc(c.lastSeen||"—")} · ${c.loyaltyCredits||0} free hr</div>
+      </div>
+      <div style="text-align:right"><div class="num" style="color:var(--brass-soft)">${inr(c.totalSpend||0)}</div>
+        <div class="c">${c.visits||0} visits</div></div>
+    </div>`).join(""):'<p class="empty">No customers yet — bookings sync profiles automatically.</p>';
+  if(CUST_SEL) renderCustomerDetail(CUST_SEL);
+}
+
+$("cuSearch")?.addEventListener("input", renderCustomers);
+$("cuSort")?.addEventListener("change", e=>{ CU_SORT=e.target.value; renderCustomers(); });
+$("cuLapsed")?.addEventListener("click", ()=>{ CU_LAPSED=!CU_LAPSED; $("cuLapsed").classList.toggle("on",CU_LAPSED); renderCustomers(); });
+$("cuBanned")?.addEventListener("click", ()=>{ CU_BANNED=!CU_BANNED; $("cuBanned").classList.toggle("on",CU_BANNED); renderCustomers(); });
+
+$("cuList")?.addEventListener("click", e=>{
+  const row=e.target.closest("[data-cuid]"); if(!row) return;
+  CUST_SEL=row.dataset.cuid; renderCustomers();
+});
+
+function renderCustomerDetail(id){
+  const c=CUST.find(x=>x.id===id);
+  if(!c){ $("cuDetail").innerHTML='<p class="empty">Not found</p>'; return; }
+  const books=cache.filter(b=>b.uid===id).sort((a,b)=>a.date<b.date?1:-1);
+  const foodMap={};
+  books.forEach(b=>(b.food||[]).forEach(f=>{ foodMap[f.name]=(foodMap[f.name]||0)+(f.qty||1); }));
+  const foods=Object.entries(foodMap).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  $("cuDetail").innerHTML=`
+    <h3 style="margin-bottom:4px">${esc(c.name||"Guest")}</h3>
+    <p class="sub">${esc(c.phone||"")} · ${esc(c.email||c.id)}</p>
+    <div class="split" style="margin-bottom:12px">
+      <div class="pill"><div class="k">Visits</div><div class="v">${c.visits||0}</div></div>
+      <div class="pill"><div class="k">Spend</div><div class="v">${inr(c.totalSpend||0)}</div></div>
+      <div class="pill"><div class="k">Hours</div><div class="v">${Math.round((c.totalHours||0)*10)/10}</div></div>
+      <div class="pill"><div class="k">Loyalty</div><div class="v">${c.loyaltyCredits||0}</div></div>
+    </div>
+    <div class="field"><label>Admin notes</label><textarea id="cuNotes" style="width:100%;min-height:70px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--chalk);padding:10px;font:inherit">${esc(c.notes||"")}</textarea></div>
+    <div class="field"><label>Membership</label>
+      <select id="cuMem"><option value="none">None</option><option value="monthly">Monthly pass</option><option value="vip">VIP</option></select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <button class="btn tiny" id="cuSaveNotes">Save notes</button>
+      <button class="btn tiny ${c.banned?"brass":"stop"}" id="cuBan">${c.banned?"Unban":"Ban"}</button>
+      <button class="btn tiny ghost" id="cuRedeem" ${(c.loyaltyCredits||0)<1?"disabled":""}>Redeem free hour</button>
+      ${c.phone?`<a class="btn tiny ghost" target="_blank" rel="noopener" href="https://wa.me/91${String(c.phone).replace(/\D/g,"").slice(-10)}">WhatsApp</a>`:""}
+    </div>
+    <h3 style="margin:14px 0 8px">Food history</h3>
+    ${foods.length?foods.map(([n,q])=>`<div class="d-row" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(n)}</span><span class="num">${q}×</span></div>`).join(""):'<p class="empty">No food lines</p>'}
+    <h3 style="margin:14px 0 8px">Bookings</h3>
+    ${books.length?books.slice(0,40).map(b=>`
+      <div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13px">
+        <b class="num">${esc(b.code)}</b> · ${esc(b.table||b.resource)} · ${esc(b.date)} ${fmtH(b.startH)}
+        · <span class="num">${inr(b.total)}</span>
+        · <span class="status ${b.status==="confirmed"?"ok":b.status==="completed"?"warn":"bad"}">${(b.status||"").toUpperCase()}</span>
+        ${b.refundStatus?` · refund ${esc(b.refundStatus)}`:""}
+        <div class="acts" style="margin-top:6px">
+          <a class="btn tiny ghost" href="print.html?booking=${encodeURIComponent(b.id)}" target="_blank">Bill</a>
+          ${b.status==="cancelled"&&!b.refundStatus?`<button class="btn tiny" data-refund="${b.id}">Mark refunded</button>`:""}
+        </div>
+      </div>`).join(""):'<p class="empty">No bookings linked</p>'}
+  `;
+  $("cuMem").value=c.membership||"none";
+  $("cuSaveNotes").onclick=async()=>{
+    if(DEMO){ c.notes=$("cuNotes").value; c.membership=$("cuMem").value; alert("Saved (demo)"); return; }
+    const {doc,updateDoc}=fb.F;
+    await updateDoc(doc(fb.db,"customers",id),{notes:$("cuNotes").value, membership:$("cuMem").value});
+  };
+  $("cuBan").onclick=async()=>{
+    if(!confirm(c.banned?"Unban this customer?":"Ban this customer from online booking?")) return;
+    if(DEMO){ c.banned=!c.banned; renderCustomers(); return; }
+    const {doc,updateDoc}=fb.F;
+    await updateDoc(doc(fb.db,"customers",id),{banned:!c.banned});
+  };
+  $("cuRedeem").onclick=async()=>{
+    try{
+      if(DEMO){ c.loyaltyCredits=Math.max(0,(c.loyaltyCredits||0)-1); renderCustomers(); return; }
+      await redeemLoyaltyCredit(fb.db, fb.F, id);
+      alert("Redeemed 1 free hour — apply on their next bill at the counter.");
+    }catch(e){ alert(e.message); }
+  };
+  $("cuDetail").onclick=async e=>{
+    const btn=e.target.closest("[data-refund]"); if(!btn||DEMO) return;
+    const amt=prompt("Refund amount (₹)?", "0");
+    if(amt===null) return;
+    const {doc,updateDoc,serverTimestamp}=fb.F;
+    await updateDoc(doc(fb.db,"bookings",btn.dataset.refund),{
+      refundStatus:"refunded", refundAmt:+amt||0, refundAt:serverTimestamp(), refundNote:"admin"
+    });
+    alert("Refund marked on booking.");
+  };
+}
+
+$("cuCsv")?.addEventListener("click", ()=>{
+  const list=custListFiltered();
+  const cols=["name","phone","email","visits","totalSpend","lastSeen","loyaltyCredits","banned","notes","membership"];
+  const lines=[cols.join(",")];
+  list.forEach(c=>lines.push(cols.map(k=>`"${String(c[k]??"").replace(/"/g,'""')}"`).join(",")));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download="customers.csv"; a.click();
+});
+$("cuWa")?.addEventListener("click", ()=>{
+  const list=custListFiltered().filter(c=>c.phone);
+  if(!list.length){ alert("No phone numbers in this filter."); return; }
+  const text=list.map(c=>`${c.name||""}: ${c.phone}`).join("\n");
+  navigator.clipboard?.writeText(text);
+  const wa=($("waNum")?.value||"917838329347").replace(/\D/g,"");
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent("Lapsed / campaign list copied. First contacts:\\n"+text.slice(0,400))}`, "_blank");
+});
+
+/* expenses */
+function watchExpenses(){
+  if(DEMO||!fb){ EXPENSES=[]; renderExpenses(); return; }
+  const {collection,query,orderBy,limit,onSnapshot}=fb.F;
+  onSnapshot(query(collection(fb.db,"expenses"), orderBy("date","desc"), limit(100)), snap=>{
+    EXPENSES=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderExpenses(); renderOpsKpis();
+  }, ()=>{});
+}
+function renderExpenses(){
+  if(!$("exList")) return;
+  $("exList").innerHTML=EXPENSES.length?EXPENSES.map(e=>`
+    <div class="brow" style="grid-template-columns:1fr auto auto">
+      <div><b>${esc(e.label)}</b><div class="c">${esc(e.cat)} · ${esc(e.date)}</div></div>
+      <div class="num">${inr(e.amount)}</div>
+      <button class="btn tiny stop" data-exdel="${e.id}">✕</button>
+    </div>`).join(""):'<p class="empty">No expenses logged</p>';
+}
+function renderOpsKpis(){
+  const from=shiftDate(todayStr(),-29);
+  const rev=cache.filter(b=>b.date>=from && b.status!=="cancelled" && b.status!=="noshow").reduce((a,b)=>a+(b.total||0),0);
+  const exp=EXPENSES.filter(e=>(e.date||"")>=from).reduce((a,e)=>a+(e.amount||0),0);
+  if($("opRev")) $("opRev").textContent=inr(rev);
+  if($("opExp")) $("opExp").textContent=inr(exp);
+  if($("opProfit")) $("opProfit").textContent=inr(rev-exp);
+}
+$("exAdd")?.addEventListener("click", async ()=>{
+  const label=$("exLabel").value.trim(), amount=+$("exAmt").value;
+  if(!label||!(amount>0)) return alert("Label + amount required");
+  const rec={label, amount, cat:$("exCat").value, date:todayStr()};
+  if(DEMO){ EXPENSES.unshift({id:"e"+Date.now(),...rec}); renderExpenses(); renderOpsKpis(); return; }
+  const {collection,addDoc,serverTimestamp}=fb.F;
+  await addDoc(collection(fb.db,"expenses"),{...rec, createdAt:serverTimestamp()});
+  $("exLabel").value=""; $("exAmt").value="";
+});
+$("exList")?.addEventListener("click", async e=>{
+  const b=e.target.closest("[data-exdel]"); if(!b) return;
+  if(DEMO){ EXPENSES=EXPENSES.filter(x=>x.id!==b.dataset.exdel); renderExpenses(); return; }
+  const {doc,deleteDoc}=fb.F; await deleteDoc(doc(fb.db,"expenses",b.dataset.exdel));
+});
+
+/* shifts */
+function watchShifts(){
+  if(DEMO||!fb){ SHIFTS=[]; renderShifts(); return; }
+  const {collection,query,where,onSnapshot}=fb.F;
+  onSnapshot(query(collection(fb.db,"shifts"), where("date","==",todayStr())), snap=>{
+    SHIFTS=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderShifts();
+  }, ()=>{});
+}
+function renderShifts(){
+  if(!$("shList")) return;
+  $("shList").innerHTML=SHIFTS.length?SHIFTS.map(s=>`
+    <div class="brow" style="grid-template-columns:1fr auto">
+      <div><b>${esc(s.name)}</b> · ${esc(s.role)}
+        <div class="c">${s.clockIn||"?"} → ${s.clockOut||"on shift"}</div></div>
+      ${!s.clockOut?`<button class="btn tiny stop" data-shout="${s.id}">Clock out</button>`:`<span class="status ok">DONE</span>`}
+    </div>`).join(""):'<p class="empty">No shifts today</p>';
+}
+$("shIn")?.addEventListener("click", async ()=>{
+  const name=$("shName").value.trim(); if(!name) return alert("Name required");
+  const now=new Date();
+  const clockIn=pad(now.getHours())+":"+pad(now.getMinutes());
+  const rec={name, role:$("shRole").value, date:todayStr(), clockIn, clockOut:null};
+  if(DEMO){ SHIFTS.unshift({id:"s"+Date.now(),...rec}); renderShifts(); return; }
+  const {collection,addDoc,serverTimestamp}=fb.F;
+  await addDoc(collection(fb.db,"shifts"),{...rec, createdAt:serverTimestamp()});
+  $("shName").value="";
+});
+$("shList")?.addEventListener("click", async e=>{
+  const b=e.target.closest("[data-shout]"); if(!b) return;
+  const now=new Date();
+  const clockOut=pad(now.getHours())+":"+pad(now.getMinutes());
+  if(DEMO){ const s=SHIFTS.find(x=>x.id===b.dataset.shout); if(s)s.clockOut=clockOut; renderShifts(); return; }
+  const {doc,updateDoc}=fb.F; await updateDoc(doc(fb.db,"shifts",b.dataset.shout),{clockOut});
+});
+
+/* settings */
+async function loadSettings(){
+  if(DEMO||!fb) return;
+  try{
+    const {doc,getDoc}=fb.F;
+    const snap=await getDoc(doc(fb.db,"settings","ops"));
+    if(!snap.exists()) return;
+    const s=snap.data();
+    if($("rzKey")) $("rzKey").value=s.razorpayKey||"";
+    if($("rzMode")) $("rzMode").value=s.razorpayMode||"off";
+    if($("msgSender")) $("msgSender").value=s.msgSender||"";
+    if($("waNum")) $("waNum").value=s.waNumber||"917838329347";
+    if($("nConfirm")) $("nConfirm").checked=s.notifyConfirm!==false;
+    if($("nRemind")) $("nRemind").checked=s.notifyRemind!==false;
+    if($("nReady")) $("nReady").checked=s.notifyReady!==false;
+    if($("nReceipt")) $("nReceipt").checked=!!s.notifyReceipt;
+    if($("loyEvery")) $("loyEvery").value=s.loyaltyEvery||10;
+  }catch(_){}
+}
+$("setSave")?.addEventListener("click", async ()=>{
+  if(DEMO){ $("setHint").textContent="Saved (demo)"; return; }
+  const {doc,setDoc,serverTimestamp}=fb.F;
+  await setDoc(doc(fb.db,"settings","ops"),{
+    razorpayKey:$("rzKey").value.trim(),
+    razorpayMode:$("rzMode").value,
+    msgSender:$("msgSender").value.trim(),
+    waNumber:$("waNum").value.trim(),
+    notifyConfirm:$("nConfirm").checked,
+    notifyRemind:$("nRemind").checked,
+    notifyReady:$("nReady").checked,
+    notifyReceipt:$("nReceipt").checked,
+    loyaltyEvery:+$("loyEvery").value||10,
+    updatedAt:serverTimestamp()
+  },{merge:true});
+  $("setHint").textContent="Saved. Online charge capture still needs a Cloud Function when you flip Razorpay to live.";
+});
+$("loySave")?.addEventListener("click", ()=>$("setSave").click());
+
+/* ===== User management (admin) ===== */
+let ROLES_MAP = {};
+let USER_DIR = [];
+
+function watchRoles(){
+  if(DEMO||!fb){ ROLES_MAP={}; return; }
+  const {collection,onSnapshot}=fb.F;
+  onSnapshot(collection(fb.db,"roles"), snap=>{
+    ROLES_MAP={};
+    snap.docs.forEach(d=>{ ROLES_MAP[d.id]={id:d.id,...d.data()}; });
+    if($("panel-users")?.classList.contains("on")) refreshUsers();
+  }, e=>console.warn("roles watch", e));
+}
+
+function effectiveRole(uid, email){
+  if(isAdminEmail(email)) return "admin";
+  const r = ROLES_MAP[uid]?.role;
+  if(r==="admin"||r==="kitchen"||r==="staff") return r;
+  return "customer";
+}
+
+function buildUserDirectory(){
+  const by={};
+  (CUST||[]).forEach(c=>{
+    by[c.id]={
+      uid:c.id,
+      name:c.name||"",
+      email:c.email||"",
+      phone:c.phone||"",
+      banned:!!c.banned,
+      visits:c.visits||0,
+      from:"customer",
+    };
+  });
+  Object.values(ROLES_MAP).forEach(r=>{
+    if(!by[r.id]) by[r.id]={uid:r.id,name:r.name||"",email:r.email||"",phone:"",banned:false,visits:0,from:"role"};
+    else {
+      if(r.email && !by[r.id].email) by[r.id].email=r.email;
+      if(r.name && !by[r.id].name) by[r.id].name=r.name;
+    }
+  });
+  ADMIN_EMAILS.forEach(em=>{
+    const hit=Object.values(by).find(u=>(u.email||"").toLowerCase()===em);
+    if(!hit){
+      by["email:"+em]={uid:"", email:em, name:"(allowlist admin)", phone:"", banned:false, visits:0, from:"allowlist", allowlist:true};
+    }
+  });
+  return Object.values(by).map(u=>{
+    u.role = effectiveRole(u.uid, u.email);
+    return u;
+  });
+}
+
+function refreshUsers(){
+  USER_DIR = buildUserDirectory();
+  renderUsers();
+}
+
+function renderUsers(){
+  if(!$("urList")) return;
+  const q=($("urSearch")?.value||"").trim().toLowerCase();
+  const f=$("urFilter")?.value||"";
+  let list=[...USER_DIR];
+  if(f) list=list.filter(u=>u.role===f);
+  if(q) list=list.filter(u=>[u.name,u.email,u.phone,u.uid,u.role].join(" ").toLowerCase().includes(q));
+  list.sort((a,b)=>{
+    const order={admin:0,kitchen:1,staff:2,customer:3};
+    const d=(order[a.role]??9)-(order[b.role]??9);
+    if(d) return d;
+    return (a.name||a.email||"").localeCompare(b.name||b.email||"");
+  });
+  const counts={admin:0,kitchen:0,staff:0,customer:0};
+  USER_DIR.forEach(u=>{ counts[u.role]=(counts[u.role]||0)+1; });
+  $("urSum").innerHTML=`<b>${list.length}</b> shown · <b>${counts.admin||0}</b> admin · <b>${counts.kitchen||0}</b> kitchen · <b>${counts.staff||0}</b> staff · <b>${counts.customer||0}</b> customers`;
+
+  $("urList").innerHTML = list.length ? list.map(u=>{
+    const self = u.uid && u.uid===window.__adminUid;
+    const roleBadge = u.role==="admin"?"ok":u.role==="kitchen"||u.role==="staff"?"warn":"";
+    const opts=["customer","kitchen","staff","admin"].map(r=>
+      `<option value="${r}" ${u.role===r?"selected":""}>${r}</option>`
+    ).join("");
+    const canEdit = !!u.uid;
+    return `<div class="brow" style="grid-template-columns:1.4fr 1fr auto auto;gap:10px">
+      <div>
+        <b>${esc(u.name||"—")}</b>
+        ${self?' <span class="status ok">YOU</span>':""}
+        ${u.banned?' <span class="status bad">BANNED</span>':""}
+        <div class="c">${esc(u.email||"—")}${u.phone?" · "+esc(u.phone):""}</div>
+        <div class="c num" style="font-size:10px">${u.uid?esc(u.uid):"No Auth uid yet — user must sign up on the site"}</div>
+      </div>
+      <div><span class="status ${roleBadge}">${(u.role||"customer").toUpperCase()}</span>
+        <div class="c">${u.visits?u.visits+" visits":u.from}</div>
+      </div>
+      <select data-role-uid="${esc(u.uid)}" data-role-email="${esc(u.email||"")}" data-role-name="${esc(u.name||"")}" ${canEdit?"":"disabled"} style="width:auto;min-width:120px">${opts}</select>
+      <div class="c" style="font-size:11px">${isAdminEmail(u.email)?"Founder allowlist":""}</div>
+    </div>`;
+  }).join("") : '<p class="empty">No users match. Ask people to sign up, or backfill customers from Food tab.</p>';
+}
+
+$("urSearch")?.addEventListener("input", renderUsers);
+$("urFilter")?.addEventListener("change", renderUsers);
+$("urRefresh")?.addEventListener("click", refreshUsers);
+
+$("urList")?.addEventListener("change", async e=>{
+  const sel=e.target.closest("select[data-role-uid]");
+  if(!sel||DEMO) return;
+  const uid=sel.dataset.roleUid;
+  const next=sel.value;
+  if(!uid){ alert("This person has no Auth account yet."); refreshUsers(); return; }
+  if(uid===window.__adminUid && next!=="admin"){
+    if(!confirm("Remove your own admin role? You may lock yourself out.")){
+      refreshUsers(); return;
+    }
+  }
+  if(isAdminEmail(sel.dataset.roleEmail) && next!=="admin"){
+    if(!confirm("Founder allowlist emails still open Admin via ADMIN_EMAILS. Continue setting roles doc to "+next+"?")){
+      refreshUsers(); return;
+    }
+  }
+  sel.disabled=true;
+  try{
+    await setUserRole(fb.db, fb.F, uid, next, {
+      email: sel.dataset.roleEmail,
+      name: sel.dataset.roleName,
+      updatedBy: window.__adminUid||null,
+    });
+    try{
+      const {doc,setDoc}=fb.F;
+      await setDoc(doc(fb.db,"customers",uid),{email:sel.dataset.roleEmail||"", name:sel.dataset.roleName||""},{merge:true});
+    }catch(_){}
+  }catch(err){
+    alert(err.message||String(err));
+  }
+  sel.disabled=false;
+});
+
 initFB();
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>
 </html>
