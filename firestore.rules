@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email in ['khannyaz1705@gmail.com'];
+    }
+    match /bookings/{id} {
+      allow create: if (request.auth != null &&
+                        request.resource.data.uid == request.auth.uid) || isAdmin();
+      allow read:   if request.auth != null &&
+                    (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+    match /slots/{id} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if isAdmin();
+    }
+    match /menu/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
