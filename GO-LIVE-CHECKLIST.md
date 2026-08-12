@@ -1,4 +1,4 @@
-# Club 147 — What YOU need to do to go live
+# Rack & Reset Gaming — What YOU need to do to go live
 
 Everything in the code is done and validated. Your Firebase keys (project `tedberry-1`) are already in both files. Five things remain, and all of them need **your account access**, which is why I can't do them for you.
 
@@ -81,11 +81,11 @@ Skip step 3 and login silently fails on the live site. `localhost` and `tedberry
 | Online payment (UPI/cards) | Razorpay account + a Cloud Function to create/verify orders. Bookings currently reserve as "pay at venue". |
 | WhatsApp/SMS confirmations | MSG91 or WhatsApp Business API + a Cloud Function trigger on new bookings. |
 | Real photos instead of drawings | Replace the `.thumb` SVGs / hero canvas area with `<img src="...">`. Keep the canvas if you want to keep the playable table. |
-| Custom domain (club147.in) | Add it in your host's dashboard, point DNS, then add it to Firebase Authorized domains too. |
+| Custom domain | Add it in your host's dashboard, point DNS, then add it to Firebase Authorized domains too. |
 
 ## Your 5-minute smoke test after going live
 1. Open the site — the amber "preview mode" banner must be **gone**.
-2. Sign up with a test email → book today's 6 pm slot → you get a `CLB-####` code.
+2. Sign up with a test email → book today's 6 pm slot → you get a `RR-####` code.
 3. Refresh — that slot now shows struck through.
 4. Open `/admin.html`, sign in with your admin email → the booking appears → press **Complete** → revenue updates.
 5. Toggle any menu item off → refresh the website → the item is gone from the menu.

@@ -1,6 +1,6 @@
-# Club 147
+# Rack & Reset Gaming
 
-Online booking site for **Club 147** — snooker, pool, PlayStation, and Bowlman kitchen in Sector 86, Faridabad.
+Online booking site for **Rack & Reset Gaming** — snooker, pool, PlayStation, and Bowlman kitchen in Sector 86, Faridabad.
 
 **Live:** [https://tedberry-1.web.app](https://tedberry-1.web.app) · **Admin:** [https://tedberry-1.web.app/admin](https://tedberry-1.web.app/admin)
 
@@ -8,6 +8,7 @@ Online booking site for **Club 147** — snooker, pool, PlayStation, and Bowlman
 
 | | |
 |---|---|
+| **Name** | Rack & Reset Gaming |
 | **Address** | Shop No 2, First Floor, Sai Dham Marg, Tigaon Road, near IMT College, Sector 86, Faridabad, Haryana 121007 |
 | **Phone** | [+91 78383 29347](tel:+917838329347) |
 | **Hours** | 10:00 AM – 2:00 AM, seven days a week |
@@ -29,7 +30,6 @@ Online booking site for **Club 147** — snooker, pool, PlayStation, and Bowlman
 ## Project layout
 
 ```
-club147-deploy/
 ├── public/           # Hosted assets (site + admin + SEO files)
 ├── firestore.rules   # Security rules
 ├── firebase.json     # Hosting + Firestore config
@@ -38,8 +38,6 @@ club147-deploy/
 ```
 
 ## Local preview
-
-Open `public/index.html` in a browser, or:
 
 ```bash
 npx serve public
@@ -68,4 +66,4 @@ firebase deploy --only firestore:rules --project tedberry-1
 
 ## License
 
-Private — all rights reserved for Club 147.
+Private — all rights reserved for Rack & Reset Gaming.

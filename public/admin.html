@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Club 147 — Owner Dashboard</title>
+<title>Rack &amp; Reset Gaming — Owner Dashboard</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=Spline+Sans+Mono:wght@400..700&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
 <!-- ============ LOGIN GATE ============ -->
 <div id="gate">
   <div class="card gate-card">
-    <div class="logo">CLUB <b>147</b></div>
+    <div class="logo">RACK &amp; <b>RESET</b></div>
     <p class="gate-sub">Owner &amp; staff sign-in</p>
     <div class="field"><label>Email</label><input id="gEmail" type="email" autocomplete="email"></div>
     <div class="field"><label>Password</label><input id="gPass" type="password" autocomplete="current-password"></div>
@@ -105,7 +105,7 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
 <!-- ============ DASHBOARD ============ -->
 <div id="app">
   <div class="topbar"><div class="topbar-in">
-    <span class="t-logo">CLUB <b>147</b> · Owner</span>
+    <span class="t-logo">RACK &amp; <b>RESET</b> · Owner</span>
     <span class="t-date" id="tDate"></span>
     <button class="btn ghost tiny" id="signOut">Sign out</button>
   </div></div>
@@ -178,8 +178,8 @@ $("tDate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",da
 let fb=null,DEMO=false,unsub=null;
 const demo={
  bookings:[
-  {id:"b1",code:"CLB-4821",name:"Rohan",phone:"+91…",table:"Snooker · Table 1",date:todayStr(),startH:18,hours:2,total:600,status:"confirmed",payMethod:"venue"},
-  {id:"b2",code:"CLB-1097",name:"Aisha",phone:"+91…",table:"Pool · Table 1",date:todayStr(),startH:19,hours:2,total:449,status:"confirmed",payMethod:"venue"},
+  {id:"b1",code:"RR-4821",name:"Rohan",phone:"+91…",table:"Snooker · Table 1",date:todayStr(),startH:18,hours:2,total:600,status:"confirmed",payMethod:"venue"},
+  {id:"b2",code:"RR-1097",name:"Aisha",phone:"+91…",table:"Pool · Table 1",date:todayStr(),startH:19,hours:2,total:449,status:"confirmed",payMethod:"venue"},
   {id:"b3",code:"WLK-207",name:"Walk-in",phone:"",table:"Pool · Table 2",date:todayStr(),startH:12,hours:1.5,total:300,status:"completed",payMethod:"venue"}],
  menu:SEED_MENU.map((m,i)=>({id:"m"+i,name:m[0],cat:m[1],pv:m[2],pc:m[3],available:true}))
 };

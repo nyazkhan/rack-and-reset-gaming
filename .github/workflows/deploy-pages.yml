@@ -1,4 +1,4 @@
-name: Deploy Club 147 to GitHub Pages
+name: Deploy Rack & Reset Gaming to GitHub Pages
 on:
   push:
     branches: [main]
