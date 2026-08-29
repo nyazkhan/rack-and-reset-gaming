@@ -90,6 +90,14 @@ service cloud.firestore {
     match /counters/{id} {
       allow read, write: if request.auth != null;
     }
+    // Public branding: venue-wide default theme and brand name. Nothing secret
+    // lives here, and the public site must read it before anyone signs in.
+    // Firestore unions matching rules, so this grants read on settings/public
+    // only; settings/ops stays staff-only via the rule below.
+    match /settings/public {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
     match /settings/{id} {
       allow read: if isStaff();
       allow write: if isAdmin();

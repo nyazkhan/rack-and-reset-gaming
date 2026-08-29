@@ -1,0 +1,124 @@
+/* =========================================================================
+   Kitchen KOT board. Runs full-screen on a wall tablet — bigger type, higher
+   contrast, and no ornament that costs a glance.
+   ========================================================================= */
+
+.kot { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+
+.kot__top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface);
+  flex-wrap: wrap;
+}
+.kot__clock { font-family: var(--mono); font-size: 20px; font-variant-numeric: tabular-nums; }
+.kot__stats { display: flex; gap: 16px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.kot__stats b { color: var(--text); font-size: 15px; display: block; }
+
+.kot__board { flex: 1 1 auto; display: grid; gap: 10px; padding: 10px; min-height: 0; }
+.kot__board--3-column { grid-template-columns: repeat(3, 1fr); }
+.kot__board--2-column-wide { grid-template-columns: 1.5fr 1fr; }
+.kot__board--single-queue { grid-template-columns: 1fr; max-width: 780px; margin: 0 auto; width: 100%; }
+@media (max-width: 900px) {
+  .kot { height: auto; min-height: 100dvh; overflow: visible; }
+  .kot__board { grid-template-columns: 1fr !important; }
+}
+
+.kot__col { display: flex; flex-direction: column; min-height: 0; }
+.kot__col-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; border-radius: var(--r-md) var(--r-md) 0 0;
+  background: var(--card-alt); border: 1px solid var(--line); border-bottom: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted);
+}
+.kot__count {
+  font-size: 13px; color: var(--text); background: var(--card);
+  border-radius: var(--r-full); padding: 1px 9px; letter-spacing: 0;
+}
+.kot__list {
+  flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 8px; border: 1px solid var(--line); border-radius: 0 0 var(--r-md) var(--r-md);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.ticket {
+  background: var(--card); border: 1px solid var(--line);
+  border-left: 4px solid var(--primary); border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+.ticket--late {
+  border-left-color: var(--warn);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent);
+}
+.ticket--very-late {
+  border-left-color: var(--danger);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent);
+  animation: tk-pulse 1.4s ease infinite;
+}
+@keyframes tk-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .78 } }
+
+.ticket__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ticket__kot { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+.ticket__age { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ticket__age.is-late { color: var(--warn); }
+.ticket__age.is-very-late { color: var(--danger); font-weight: 700; }
+.ticket__where { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.ticket__items { margin: 10px 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.ticket__item {
+  display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start;
+  font-size: 16px; font-weight: 700; line-height: 1.3;
+}
+.ticket__qty { font-family: var(--mono); color: var(--accent-soft); }
+.ticket__note { font-size: 12.5px; color: var(--warn); font-weight: 600; display: block; }
+.badge {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid var(--line); border-radius: var(--r-full); padding: 2px 7px; color: var(--muted);
+}
+.badge.bar { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.kot__bottom {
+  display: grid; grid-template-columns: 1.2fr .8fr; gap: 10px;
+  padding: 10px 14px; border-top: 1px solid var(--line); max-height: 30vh; overflow: hidden;
+}
+@media (max-width: 900px) { .kot__bottom { grid-template-columns: 1fr; max-height: none; } }
+.kot__panel { overflow-y: auto; }
+.kot__panel h3 {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px; font-weight: 500;
+}
+.m86 {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 10px; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.m86:last-child { border-bottom: none; }
+.m86.is-off { opacity: .55; }
+.tgl {
+  width: 40px; height: 22px; border-radius: var(--r-full); background: var(--card-alt);
+  border: 1px solid var(--line); position: relative; flex: none; transition: background .16s ease;
+}
+.tgl::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--muted); transition: transform .16s ease, background .16s ease;
+}
+.tgl.is-on { background: color-mix(in srgb, var(--ok) 35%, transparent); border-color: var(--ok); }
+.tgl.is-on::after { transform: translateX(18px); background: var(--ok); }
+
+.hist-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.hist-row:last-child { border-bottom: none; }
+
+/* Flash the whole board when a ticket lands. */
+.kot.is-flash { animation: kot-flash .55s ease; }
+@keyframes kot-flash {
+  0% { background: color-mix(in srgb, var(--ok) 22%, transparent); }
+  100% { background: transparent; }
+}
+
+/* single-queue: one priority list sorted by wait, with swipe-friendly rows. */
+.kot__board--single-queue .ticket { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
+.kot__board--single-queue .ticket__actions { display: flex; gap: 8px; }
+@media (max-width: 620px) {
+  .kot__board--single-queue .ticket { grid-template-columns: 1fr; }
+}

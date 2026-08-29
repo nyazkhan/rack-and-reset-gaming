@@ -1,0 +1,33 @@
+import type { MenuItem } from "@/types";
+
+/** Seed menu — used until menu/{items} loads from Firestore, and in demo mode. */
+export const MENU_SEED: MenuItem[] = [
+  { n: "Whole Wheat Momos", c: "appetizers", pv: 149, pc: 169 },
+  { n: "Laphing", c: "appetizers", pv: 139, pc: 159 },
+  { n: "Cigar Rolls", c: "appetizers", pv: 149, pc: 169 },
+  { n: "Mozzarella Cheese Sticks", c: "appetizers", pv: 159, pc: 179 },
+  { n: "Empanadas", c: "appetizers", pv: 149, pc: 169 },
+  { n: "Dal Makhni Bowl", c: "indian", pv: 199 },
+  { n: "Kadhi Pakoda Bowl", c: "indian", pv: 199 },
+  { n: "Butter Paneer Bowl", c: "indian", pv: 219 },
+  { n: "Egg Curry Bowl", c: "indian", pv: 219, pc: 239, egg: true },
+  { n: "Chicken Curry Bowl", c: "indian", pc: 249 },
+  { n: "Butter Chicken Bowl", c: "indian", pc: 269 },
+  { n: "Fajita Paneer Bowl", c: "mexican", pv: 219 },
+  { n: "Chipotle Paneer Bowl", c: "mexican", pv: 229 },
+  { n: "Fajita Chicken Bowl", c: "mexican", pc: 249 },
+  { n: "Chipotle Chicken Bowl", c: "mexican", pc: 269 },
+  { n: "Paneer Hot Garlic Bowl", c: "asian", pv: 219, pc: 239 },
+  { n: "Veg Manchurian Bowl", c: "asian", pv: 199 },
+  { n: "Chilli Paneer Bowl", c: "asian", pv: 219 },
+  { n: "Chicken Hot Garlic Bowl", c: "asian", pc: 249 },
+  { n: "Chilli Chicken Bowl", c: "asian", pc: 249 },
+  { n: "Tiramisu", c: "desserts", pv: 149 },
+  { n: "Rabri", c: "desserts", pv: 139 },
+  { n: "Fresh Orange Juice", c: "beverages", pv: 119 },
+  { n: "Fresh Watermelon Juice", c: "beverages", pv: 119 },
+  { n: "Peach Iced Tea", c: "beverages", pv: 99 },
+  { n: "Sweet Lassi", c: "beverages", pv: 99 },
+  { n: "Masala Chaach", c: "beverages", pv: 79 },
+  { n: "Cold Coffee", c: "beverages", pv: 119 },
+];
