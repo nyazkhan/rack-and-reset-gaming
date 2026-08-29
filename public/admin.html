@@ -463,14 +463,21 @@ padding:10px 16px;background:linear-gradient(180deg,var(--felt),var(--felt-deep)
           <select id="rzMode"><option value="off">Off · pay at venue only</option><option value="test">Test</option><option value="live">Live (requires Cloud Function)</option></select>
         </div>
         <div class="field"><label>MSG91 / SMS sender (optional)</label><input id="msgSender" placeholder="RACKRST"></div>
-        <div class="field"><label>WhatsApp business number</label><input id="waNum" placeholder="917838329347"></div>
+        <div class="field"><label>WhatsApp business number (MSG91 integrated)</label><input id="waNum" placeholder="917838329347"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="waEnabled"> Enable WhatsApp via MSG91 (needs Cloud Functions + secret)</label>
+        <div class="field"><label>Template namespace (from MSG91)</label><input id="waNs" placeholder="optional"></div>
+        <div class="field"><label>Template language</label><input id="waLang" placeholder="en" value="en"></div>
+        <div class="field"><label>Template · booking confirmed</label><input id="waTplConfirm" placeholder="booking_confirm"></div>
+        <div class="field"><label>Template · reminder (~1 hr)</label><input id="waTplRemind" placeholder="booking_reminder"></div>
+        <div class="field"><label>Template · order ready</label><input id="waTplReady" placeholder="order_ready"></div>
+        <p class="hint">Approve templates in MSG91/Meta first. Vars — confirm/remind: name, code, when, table · ready: name, KOT#, table. Authkey is set with <code>firebase functions:secrets:set MSG91_AUTHKEY</code> (never in this form).</p>
         <div class="field"><label>Notify on</label>
           <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nConfirm" checked> Booking confirmed</label>
           <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nRemind" checked> Reminder 1 hr before</label>
           <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nReady" checked> Order ready</label>
           <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600;color:var(--chalk)"><input type="checkbox" id="nReceipt"> Receipt link</label>
         </div>
-        <p class="hint" id="setHint">SMS/WhatsApp delivery needs MSG91 (or similar) + a Cloud Function. Until then, use Export CSV / WhatsApp list from Customers.</p>
+        <p class="hint" id="setHint">WhatsApp is implemented in <code>functions/</code> but not deployed yet. Enable WhatsApp above after you deploy Functions + set MSG91_AUTHKEY. Until then, use Export CSV / WhatsApp list from Customers.</p>
         <button class="btn" id="setSave">Save settings</button>
       </div>
       <span class="eyebrow">Loyalty</span>
@@ -1781,6 +1788,12 @@ async function loadSettings(){
     if($("rzMode")) $("rzMode").value=s.razorpayMode||"off";
     if($("msgSender")) $("msgSender").value=s.msgSender||"";
     if($("waNum")) $("waNum").value=s.waNumber||"917838329347";
+    if($("waEnabled")) $("waEnabled").checked=!!s.waEnabled;
+    if($("waNs")) $("waNs").value=s.waNamespace||"";
+    if($("waLang")) $("waLang").value=s.waLanguage||"en";
+    if($("waTplConfirm")) $("waTplConfirm").value=s.waTemplateBookingConfirm||"";
+    if($("waTplRemind")) $("waTplRemind").value=s.waTemplateReminder||"";
+    if($("waTplReady")) $("waTplReady").value=s.waTemplateOrderReady||"";
     if($("nConfirm")) $("nConfirm").checked=s.notifyConfirm!==false;
     if($("nRemind")) $("nRemind").checked=s.notifyRemind!==false;
     if($("nReady")) $("nReady").checked=s.notifyReady!==false;
@@ -1796,6 +1809,12 @@ $("setSave")?.addEventListener("click", async ()=>{
     razorpayMode:$("rzMode").value,
     msgSender:$("msgSender").value.trim(),
     waNumber:$("waNum").value.trim(),
+    waEnabled:!!$("waEnabled")?.checked,
+    waNamespace:($("waNs")?.value||"").trim(),
+    waLanguage:($("waLang")?.value||"en").trim()||"en",
+    waTemplateBookingConfirm:($("waTplConfirm")?.value||"").trim(),
+    waTemplateReminder:($("waTplRemind")?.value||"").trim(),
+    waTemplateOrderReady:($("waTplReady")?.value||"").trim(),
     notifyConfirm:$("nConfirm").checked,
     notifyRemind:$("nRemind").checked,
     notifyReady:$("nReady").checked,
@@ -1803,7 +1822,9 @@ $("setSave")?.addEventListener("click", async ()=>{
     loyaltyEvery:+$("loyEvery").value||10,
     updatedAt:serverTimestamp()
   },{merge:true});
-  $("setHint").textContent="Saved. Online charge capture still needs a Cloud Function when you flip Razorpay to live.";
+  $("setHint").textContent=$("waEnabled")?.checked
+    ? "Saved. Deploy Functions + set MSG91_AUTHKEY before messages send. Authkey never leaves the server."
+    : "Saved. WhatsApp is off until you enable it and deploy Cloud Functions.";
 });
 $("loySave")?.addEventListener("click", ()=>$("setSave").click());
 

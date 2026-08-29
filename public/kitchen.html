@@ -468,6 +468,8 @@ async function advance(id, next) {
   if (next === "ready") patch.readyAt = serverTimestamp();
   if (next === "served") patch.servedAt = serverTimestamp();
   if (next === "preparing") patch.prepAt = serverTimestamp();
+  if (next === "ready") patch.readyAt = serverTimestamp();
+  if (next === "served") patch.servedAt = serverTimestamp();
   await updateDoc(doc(db, "orders", id), patch);
 }
 
