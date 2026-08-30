@@ -185,7 +185,7 @@ table** — nothing behind a tab or a second screen.
 
 | Action | What it does |
 |---|---|
-| Tap a free table | Seats a walk-in, starting now. No date picker — that is the point. |
+| Tap a free table | Seats a walk-in, starting now. No date picker — that is the point. Name and mobile are required: without them the bill cannot be sent anywhere. |
 | Tap a table in play | Running bill, then Add food · +1 hour · Settle |
 | Add food | Search-first order pad → `createOrder` → appears on the kitchen board |
 | +1 hour | Extends in place, refusing if someone has the table booked next |
@@ -193,9 +193,45 @@ table** — nothing behind a tab or a second screen.
 | Counter sale | Food with no table — an order with `bookingId: null` |
 | Settled tonight | Closed tabs, searchable by name/mobile/code, with Receipt and WhatsApp |
 
+### The bill link
+
+Settling a tab fires `onBookingSettled`, which mints a 32-hex token, stores it on the booking with
+an expiry, and WhatsApps the customer their total plus `https://www.rackresetgaming.com/r/{token}`.
+Hosting rewrites `/r/**` to the `receipt` function, so the customer gets a link on the venue's own
+domain and a page that needs no login — the token is the only credential, and it names exactly one
+bill.
+
+| Setting (Admin → Settings) | Default | Meaning |
+|---|---|---|
+| Receipt template | — | MSG91 template: `{{1}}` name, `{{2}}` total, `{{3}}` table, `{{4}}` link |
+| Bill link expires after | 7 days | Hard expiry regardless of views |
+| Bill link opens allowed | 0 | 0 = unlimited until expiry; 1 = single-use |
+| Receipts (toggle) | off | Master switch for the automatic send |
+
+**Link previews never burn a view.** WhatsApp fetches a URL to build its preview card before the
+customer has touched it, so a naive single-use link would be dead on arrival. `isPrefetch()` serves
+those requests the page but does not count them.
+
+**The link does not depend on MSG91.** The counter mints the token when it settles the tab, so
+`/r/{token}` works as soon as the `receipt` function is deployed — the manager sends it by hand from
+the WhatsApp button, which now includes it. `onBookingSettled` only automates that send, and only it
+needs the secret:
+
+```bash
+firebase deploy --only functions:receipt          # link only — no secret, no MSG91
+firebase deploy --only functions                  # adds the automatic send
+```
+
+The automatic send additionally needs: Blaze, the Secret Manager API enabled,
+`firebase functions:secrets:set MSG91_AUTHKEY`, an approved MSG91 template with a URL body
+parameter, `waEnabled: true`, and the Receipts toggle on.
+
 ### Sending the bill
 
-`/print?booking={id}` has **Send on WhatsApp** and **Share/Save bill image** beside Print. WhatsApp links cannot carry an
+`/print?booking={id}` has **Send on WhatsApp** and **Share/Save bill image** beside Print, plus
+editable name and mobile — older walk-ins were seated before those were compulsory, and a bill with
+no number cannot be sent. Saving writes them back to the booking, so the printed bill, the image
+and the message all agree. WhatsApp links cannot carry an
 attachment, so `src/lib/receipt.ts` covers both cases: where the browser supports file sharing
 (`navigator.share` with files — Android Chrome, iOS Safari) the picture of the bill can go as a
 PNG drawn on a canvas; everywhere else that button saves the PNG instead. WhatsApp itself is a

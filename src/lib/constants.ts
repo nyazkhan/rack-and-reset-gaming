@@ -42,6 +42,12 @@ export const LAST_START = 25;
 export const GST_RATE = 0.05;
 /** Free cancellation window, in hours before start. */
 export const CANCEL_WINDOW_H = 2;
+
+/**
+ * How long a shared bill link stays alive. Mirrored by the `receipt` Cloud
+ * Function, which reads settings/ops and falls back to this same number.
+ */
+export const RECEIPT_LINK_DAYS = 7;
 /** Paid visits needed to earn one free-hour loyalty credit. */
 export const LOYALTY_VISITS_PER_CREDIT = 10;
 

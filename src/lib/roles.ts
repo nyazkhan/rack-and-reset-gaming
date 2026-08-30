@@ -98,10 +98,6 @@ export async function ensureUserDirectory(user: User | null): Promise<void> {
   }
 }
 
-const RANK: Record<Role, number> = { customer: 0, kitchen: 1, staff: 2, admin: 3 };
-
-export const roleAtLeast = (role: Role, min: Role): boolean => RANK[role] >= RANK[min];
-
 /** Kitchen is a peer of staff, not a subset — both reach the KOT board. */
 export const canSeeKitchen = (role: Role): boolean =>
   role === "kitchen" || role === "staff" || role === "admin";

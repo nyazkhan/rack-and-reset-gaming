@@ -1,6 +1,6 @@
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { db, isDemo } from "@/services/firebase";
-import { CLOSE_H, OPEN_H } from "./constants";
+import { CLOSE_H, OPEN_H, RECEIPT_LINK_DAYS } from "./constants";
 import { venueDayStr } from "./formatters";
 import { bookingCode, dayBookingsAll, saveBooking } from "./bookings";
 import { cartToOrderItems, createOrder, orderAmounts } from "./orders";
@@ -69,12 +69,16 @@ export async function seatWalkIn({
     throw new Error(`${resource.name} is booked during that time. Pick another table.`);
   }
 
-  const charge = tableCharge(date, startH, hours, resource, rateRules);
   const mobile = phone ? digitsOnly(phone) : "";
+  if (!name?.trim() || !isValidMobile(mobile)) {
+    throw new Error("A name and a 10-digit mobile are needed to seat a walk-in.");
+  }
+
+  const charge = tableCharge(date, startH, hours, resource, rateRules);
 
   const booking = await saveBooking({
     uid: null,
-    name: name?.trim() || "Walk-in",
+    name: name.trim(),
     phone: mobile,
     table: resource.name,
     resourceId: resource.id,
@@ -209,6 +213,17 @@ export function billFor(booking: Booking, orders: Order[]): Bill {
 }
 
 /**
+ * Credential for the public bill link. Minted here rather than in a Cloud
+ * Function so the link works with no backend beyond the one that serves it —
+ * the automatic WhatsApp send is a separate, optional concern.
+ */
+export function mintReceiptToken(): string {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+/**
  * Closes the tab: records how it was paid, stamps the totals onto the booking
  * so reports do not have to re-derive them, and frees the slot.
  */
@@ -219,6 +234,10 @@ export async function settleBooking(
   staffUid?: string | null,
 ): Promise<void> {
   if (isDemo()) throw new Error("Preview mode — nothing is saved.");
+  // Reuse an existing token so re-settling never invalidates a link the
+  // customer already has.
+  const receiptToken = booking.receiptToken || mintReceiptToken();
+
   await updateDoc(doc(db(), "bookings", booking.id), {
     status: "completed",
     paid: true,
@@ -228,6 +247,9 @@ export async function settleBooking(
     total: bill.total,
     settledAt: serverTimestamp(),
     settledBy: staffUid ?? null,
+    receiptToken,
+    receiptViews: booking.receiptViews ?? 0,
+    receiptExpiresAt: new Date(Date.now() + RECEIPT_LINK_DAYS * 86_400_000),
   });
 
   try {

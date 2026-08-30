@@ -28,6 +28,13 @@
     "cleanUrls": false,
     "rewrites": [
       {
+        "source": "/r/**",
+        "function": {
+          "functionId": "receipt",
+          "region": "asia-south1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

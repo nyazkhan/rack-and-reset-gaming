@@ -75,6 +75,10 @@ export interface Booking {
   settledAt?: unknown;
   /** Who took the money, for the day-closing report. */
   settledBy?: string | null;
+  /** Credential for the public bill link at /r/{token}. */
+  receiptToken?: string;
+  receiptExpiresAt?: unknown;
+  receiptViews?: number;
   food?: FoodLine[];
   code?: string;
   source?: string;

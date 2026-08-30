@@ -145,9 +145,3 @@ export async function upsertCustomerFromBooking(booking: Booking): Promise<void>
   });
 }
 
-/** Admin one-shot: rebuild every customer profile from the bookings collection. */
-export async function backfillCustomersFromBookings(bookings: Booking[]): Promise<number> {
-  const uids = new Set(bookings.map((b) => b.uid).filter(Boolean) as string[]);
-  for (const uid of uids) await syncCustomerProfile(uid);
-  return uids.size;
-}

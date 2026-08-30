@@ -12,35 +12,12 @@ import {
 } from "firebase/firestore";
 import { db, isDemo, withTimeout } from "@/services/firebase";
 import { CANCEL_WINDOW_H, GST_RATE } from "./constants";
-import { todayStr } from "./formatters";
 import { cartToOrderItems, createOrder } from "./orders";
 import { upsertCustomerFromBooking } from "./customers";
 import type { Booking, BookingStatus, Order } from "@/types";
 
 /** The slice of a slot document availability actually needs. */
 export type Slot = Pick<Booking, "startH" | "hours">;
-
-/** Confirmed slots for one resource on one date. Fails open: a timeout shows slots free. */
-export async function dayBookings(table: string, date: string): Promise<Pick<Booking, "startH" | "hours">[]> {
-  if (isDemo()) return [];
-  try {
-    const q = query(
-      collection(db(), "slots"),
-      where("table", "==", table),
-      where("date", "==", date),
-      where("status", "==", "confirmed"),
-    );
-    const snap = await withTimeout(getDocs(q), 5000, null);
-    if (!snap) {
-      console.warn("Availability check timed out — showing slots as free.");
-      return [];
-    }
-    return snap.docs.map((d) => d.data() as Pick<Booking, "startH" | "hours">);
-  } catch (e) {
-    console.warn("Availability check failed — showing slots as free.", e);
-    return [];
-  }
-}
 
 /**
  * Every confirmed slot for a date, keyed by resource name — one query for the
@@ -71,17 +48,6 @@ export async function dayBookingsAll(date: string): Promise<Map<string, Slot[]>>
     console.warn("Availability check failed — showing everything as free.", e);
     return byTable;
   }
-}
-
-/** Half-hour start hours already taken by a confirmed booking. */
-export function blockedHours(taken: Pick<Booking, "startH" | "hours">[]): Set<number> {
-  const set = new Set<number>();
-  for (const b of taken) {
-    const start = Number(b.startH) || 0;
-    const hours = Number(b.hours) || 0;
-    for (let k = 0; k < hours * 2; k++) set.add(start + k * 0.5);
-  }
-  return set;
 }
 
 export const bookingCode = (): string =>
@@ -153,6 +119,20 @@ export async function cancelBooking(bookingId: string, reason = "customer"): Pro
   } catch {
     /* slot may already be gone */
   }
+}
+
+/**
+ * Attaches the customer's details to a settled bill. Walk-ins are frequently
+ * seated before anyone asks for a receipt, so the mobile arrives late — and it
+ * has to reach the booking, or the bill cannot be sent anywhere.
+ */
+export async function updateBookingContact(
+  bookingId: string,
+  patch: { name?: string; phone?: string },
+): Promise<void> {
+  if (isDemo()) throw new Error("Preview mode — nothing is saved.");
+  if (!Object.keys(patch).length) return;
+  await updateDoc(doc(db(), "bookings", bookingId), patch);
 }
 
 export async function setBookingStatus(bookingId: string, status: BookingStatus): Promise<void> {
@@ -269,22 +249,3 @@ export function billLinesFromBooking(b: Booking, orders: Order[] = []): Bill {
   return { lines, foodAmt, gst, tableAmt, total };
 }
 
-export const isActiveBooking = (b: Booking): boolean =>
-  b.status !== "cancelled" && b.status !== "noshow";
-
-/** The booking the customer is sitting at right now, if any. */
-export function findLiveBooking(bookings: Booking[], now = new Date()): Booking | null {
-  const today = todayStr();
-  for (const b of bookings) {
-    if (b.status !== "confirmed") continue;
-    if (b.date !== today) continue;
-    const start = bookingStart(b);
-    if (!start) continue;
-    const end = new Date(start.getTime() + (b.hours || 0) * 3600_000);
-    // A 20-minute grace window either side keeps early arrivals in the flow.
-    if (now.getTime() >= start.getTime() - 20 * 60_000 && now.getTime() <= end.getTime() + 20 * 60_000) {
-      return b;
-    }
-  }
-  return null;
-}

@@ -72,34 +72,6 @@ export function LogoBadge({ size = 40, plain, className, title }: BadgeProps) {
   );
 }
 
-/** Badge plus wordmark. `tone` picks the text colour for light or dark grounds. */
-export function LogoLockup({
-  size = 40,
-  tone = "ink",
-  strapline = true,
-}: {
-  size?: number;
-  tone?: "ink" | "cream";
-  strapline?: boolean;
-}) {
-  const ink = tone === "cream" ? BRAND.cream : "var(--text)";
-  const sub = tone === "cream" ? BRAND.brass : "var(--text-secondary)";
-
-  return (
-    <span className="logo-lockup">
-      <LogoBadge size={size} />
-      <span className="logo-lockup__word" style={{ color: ink }}>
-        Rack &amp; Reset
-        {strapline && (
-          <small style={{ color: sub }}>
-            {"Snooker · Pool · Play"}
-          </small>
-        )}
-      </span>
-    </span>
-  );
-}
-
 /**
  * The full plate. `mono` renders it as a single-colour engraving, which is what
  * the thermal printer and any brass etching need.

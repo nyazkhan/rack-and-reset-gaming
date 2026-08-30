@@ -32,7 +32,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,svg,woff2}"],
-        navigateFallbackDenylist: [/^\/__/],
+        // /r/** is a Cloud Function, not a route in this app. Without it here
+        // the service worker answers the navigation from cache with the SPA
+        // shell, and the customer's bill link renders a blank React page.
+        navigateFallbackDenylist: [/^\/__/, /^\/r\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,

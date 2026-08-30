@@ -44,15 +44,16 @@ export interface OpsSettings {
   waTemplateBookingConfirm: string;
   waTemplateReminder: string;
   waTemplateOrderReady: string;
-  msgSender: string;
+  waTemplateReceipt: string;
+  /** Days a shared bill link stays alive. */
+  receiptLinkDays: number;
+  /** Views allowed per bill link; 0 means unlimited until it expires. */
+  receiptMaxViews: number;
   notifyConfirm: boolean;
   notifyRemind: boolean;
   notifyReady: boolean;
   notifyReceipt: boolean;
   notifyWhatsApp: boolean;
-  razorpayKey: string;
-  razorpayMode: string;
-  loyaltyEvery: number;
 }
 
 export const DEFAULT_OPS: OpsSettings = {
@@ -63,15 +64,14 @@ export const DEFAULT_OPS: OpsSettings = {
   waTemplateBookingConfirm: "",
   waTemplateReminder: "",
   waTemplateOrderReady: "",
-  msgSender: "",
+  waTemplateReceipt: "",
+  receiptLinkDays: 7,
+  receiptMaxViews: 0,
   notifyConfirm: true,
   notifyRemind: true,
   notifyReady: true,
   notifyReceipt: false,
   notifyWhatsApp: true,
-  razorpayKey: "",
-  razorpayMode: "off",
-  loyaltyEvery: 10,
 };
 
 export async function loadOpsSettings(): Promise<OpsSettings> {

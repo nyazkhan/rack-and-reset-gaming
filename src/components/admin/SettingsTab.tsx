@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Card, SelectField, TextField, useToast } from "@/components/ui";
+import { Button, Card, TextField, useToast } from "@/components/ui";
 import { useVenueSettings } from "@/app/VenueSettingsProvider";
 import type { OpsSettings, PublicSettings } from "@/services/settings";
 
@@ -94,11 +94,6 @@ export function SettingsTab() {
             onChange={(e) => set("waLanguage", e.target.value)}
           />
           <TextField
-            label="Sender ID (SMS)"
-            value={draft.msgSender}
-            onChange={(e) => set("msgSender", e.target.value)}
-          />
-          <TextField
             label="Booking confirm template"
             value={draft.waTemplateBookingConfirm}
             onChange={(e) => set("waTemplateBookingConfirm", e.target.value)}
@@ -112,6 +107,25 @@ export function SettingsTab() {
             label="Order ready template"
             value={draft.waTemplateOrderReady}
             onChange={(e) => set("waTemplateOrderReady", e.target.value)}
+          />
+          <TextField
+            label="Receipt template"
+            hint="Body: {{1}} name, {{2}} total, {{3}} table, {{4}} bill link"
+            value={draft.waTemplateReceipt}
+            onChange={(e) => set("waTemplateReceipt", e.target.value)}
+          />
+          <TextField
+            label="Bill link expires after (days)"
+            type="number"
+            value={String(draft.receiptLinkDays)}
+            onChange={(e) => set("receiptLinkDays", Number(e.target.value) || 7)}
+          />
+          <TextField
+            label="Bill link opens allowed"
+            hint="0 = unlimited until it expires. Set 1 for a single-use link."
+            type="number"
+            value={String(draft.receiptMaxViews)}
+            onChange={(e) => set("receiptMaxViews", Number(e.target.value) || 0)}
           />
         </div>
 
@@ -134,6 +148,7 @@ export function SettingsTab() {
           />
           <Toggle
             label="Receipts"
+            hint="WhatsApps the bill and a link to it when a tab is settled."
             checked={draft.notifyReceipt}
             onChange={(v) => set("notifyReceipt", v)}
           />
@@ -148,31 +163,10 @@ export function SettingsTab() {
         </div>
         <div className="form-grid cols-2">
           <TextField
-            label="Paid visits per free hour"
-            type="number"
-            min={1}
-            value={draft.loyaltyEvery}
-            onChange={(e) => set("loyaltyEvery", Number(e.target.value) || 10)}
-          />
-          <TextField
             label="Brand name"
             value={pub.brandName}
             onChange={(e) => setPub((p) => ({ ...p, brandName: e.target.value }))}
           />
-          <TextField
-            label="Razorpay key"
-            value={draft.razorpayKey}
-            onChange={(e) => set("razorpayKey", e.target.value)}
-          />
-          <SelectField
-            label="Razorpay mode"
-            value={draft.razorpayMode}
-            onChange={(e) => set("razorpayMode", e.target.value)}
-          >
-            <option value="off">Off</option>
-            <option value="test">Test</option>
-            <option value="live">Live</option>
-          </SelectField>
         </div>
       </Card>
 

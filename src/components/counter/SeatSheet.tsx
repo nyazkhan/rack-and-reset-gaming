@@ -3,7 +3,7 @@ import { Button, Modal, useToast } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
 import { maxHoursFrom, nowVenueHour, seatWalkIn } from "@/lib/counter";
 import { fmtH, inr } from "@/lib/formatters";
-import { digitsOnly, formatMobile } from "@/lib/phone";
+import { digitsOnly, formatMobile, isValidMobile } from "@/lib/phone";
 import { isLounge } from "@/lib/resources";
 import { tableCharge } from "@/lib/pricing";
 import { venueDayStr } from "@/lib/formatters";
@@ -29,6 +29,13 @@ export function SeatSheet({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [touched, setTouched] = useState(false);
+
+  // Both are required: without a mobile the bill cannot be sent anywhere, and
+  // the visit never reaches the customer's history.
+  const nameOk = name.trim().length >= 2;
+  const phoneOk = isValidMobile(phone);
+  const ready = nameOk && phoneOk;
 
   const startH = nowVenueHour();
   const r = table?.resource;
@@ -46,6 +53,8 @@ export function SeatSheet({
 
   const seat = async () => {
     if (!r) return;
+    setTouched(true);
+    if (!ready) return;
     setBusy(true);
     try {
       await seatWalkIn({
@@ -120,30 +129,40 @@ export function SeatSheet({
           <div className="form-grid cols-2">
             <div className="field">
               <label className="field__label" htmlFor="ct-name">
-                Name <span style={{ fontWeight: 400 }}>— optional</span>
+                Name
               </label>
               <input
                 id="ct-name"
                 placeholder="Who's playing?"
+                required
+                aria-invalid={touched && !nameOk}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
             <div className="field">
               <label className="field__label" htmlFor="ct-phone">
-                Mobile <span style={{ fontWeight: 400 }}>— optional</span>
+                Mobile
               </label>
               <input
                 id="ct-phone"
                 type="tel"
                 inputMode="numeric"
                 placeholder="98765 43210"
+                required
+                aria-invalid={touched && !phoneOk}
                 value={formatMobile(phone)}
-                onChange={(e) => setPhone(digitsOnly(e.target.value))}
+                onChange={(e) => setPhone(digitsOnly(e.target.value).slice(0, 10))}
               />
             </div>
           </div>
-          <p className="field__hint">A number links this visit to their history and receipts.</p>
+          <p className={`field__hint${touched && !ready ? " field__hint--bad" : ""}`}>
+            {touched && !nameOk
+              ? "Add the guest's name."
+              : touched && !phoneOk
+                ? "Add a 10-digit mobile — the bill is sent there."
+                : "The bill goes to this number, and the visit joins their history."}
+          </p>
 
           <div className="ct-bill">
             <div className="ct-bline">
@@ -168,7 +187,13 @@ export function SeatSheet({
             </div>
           </div>
 
-          <Button block size="lg" style={{ marginTop: 18 }} disabled={busy} onClick={() => void seat()}>
+          <Button
+            block
+            size="lg"
+            style={{ marginTop: 18 }}
+            disabled={busy}
+            onClick={() => void seat()}
+          >
             {busy ? "Starting…" : "Start the clock"}
           </Button>
         </>

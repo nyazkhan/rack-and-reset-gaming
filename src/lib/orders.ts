@@ -3,19 +3,16 @@ import {
   collection,
   doc,
   getDoc,
-  getDocs,
   increment,
-  query,
   runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
-  where,
 } from "firebase/firestore";
 import { db } from "@/services/firebase";
 import { GST_RATE } from "./constants";
 import { todayStr } from "./formatters";
-import type { Booking, CartLine, FoodLine, Order, OrderItem, OrderStatus, Station } from "@/types";
+import type { CartLine, FoodLine, Order, OrderItem, OrderStatus, Station } from "@/types";
 
 const BEVERAGE_HINTS = [
   "beverage", "drink", "water", "lassi", "chaach", "juice", "tea", "coffee", "soda", "cold",
@@ -120,41 +117,3 @@ export function nextOrderStatus(status: OrderStatus): OrderStatus | null {
   return i >= 0 && i < ORDER_FLOW.length - 1 ? ORDER_FLOW[i + 1]! : null;
 }
 
-/** One-shot migration of legacy booking.food arrays into orders/. */
-export async function migrateFoodArraysToOrders(bookings: Booking[]): Promise<number> {
-  let created = 0;
-  for (const b of bookings || []) {
-    const food = b.food || [];
-    if (!food.length || !b.id) continue;
-    try {
-      const existing = await getDocs(
-        query(collection(db(), "orders"), where("bookingId", "==", b.id)),
-      );
-      if (!existing.empty) continue;
-    } catch {
-      /* index may still be building — skip the dedupe check rather than double-write */
-      continue;
-    }
-    const items = cartToOrderItems(food);
-    const { amount, gst } = orderAmounts(items);
-    await addDoc(collection(db(), "orders"), {
-      bookingId: b.id,
-      uid: b.uid ?? null,
-      resourceId: b.resourceId ?? null,
-      resource: b.table || "",
-      kot: 0,
-      items,
-      amount: typeof b.foodAmt === "number" ? b.foodAmt : amount,
-      gst: typeof b.gst === "number" ? b.gst : gst,
-      status: "served",
-      date: b.date || todayStr(),
-      placedAt: serverTimestamp(),
-      readyAt: serverTimestamp(),
-      servedAt: serverTimestamp(),
-      station: "kitchen",
-      source: "migration",
-    });
-    created++;
-  }
-  return created;
-}

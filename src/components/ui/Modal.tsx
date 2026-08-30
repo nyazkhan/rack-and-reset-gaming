@@ -19,6 +19,15 @@ export function Modal({ open, onClose, title, wide, children, footer }: ModalPro
   const panel = useRef<HTMLDivElement>(null);
   const restoreTo = useRef<HTMLElement | null>(null);
 
+  // Held in a ref so a parent re-render — the counter clock ticks every second —
+  // cannot change this effect's identity. It used to depend on `onClose`, so the
+  // trap tore down and re-ran once a second, stealing focus back to the first
+  // control and making the inputs impossible to type in.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
     restoreTo.current = document.activeElement as HTMLElement | null;
@@ -30,7 +39,7 @@ export function Modal({ open, onClose, title, wide, children, footer }: ModalPro
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        closeRef.current();
         return;
       }
       if (e.key !== "Tab" || !panel.current) return;
@@ -54,7 +63,7 @@ export function Modal({ open, onClose, title, wide, children, footer }: ModalPro
       document.body.style.overflow = prevOverflow;
       restoreTo.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

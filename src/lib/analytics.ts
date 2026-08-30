@@ -53,9 +53,6 @@ export const foodTotal = (b: Booking): number =>
 export const tableTotal = (b: Booking): number =>
   typeof b.tableAmt === "number" ? b.tableAmt : (b.rate || 0) * (b.hours || 0);
 
-export const isPaid = (b: Booking): boolean =>
-  b.paid === true || b.payMethod === "online" || b.status === "completed";
-
 export interface Metrics {
   live: Booking[];
   cancelled: Booking[];

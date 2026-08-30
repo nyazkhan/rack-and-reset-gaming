@@ -1,4 +1,4 @@
-import { VENUE } from "./constants";
+import { SITE_ORIGIN, VENUE } from "./constants";
 import { dateLabel, fmtH, inr } from "./formatters";
 import { digitsOnly, isValidMobile } from "./phone";
 import type { Bill } from "./bookings";
@@ -24,19 +24,34 @@ export function receiptText(b: Booking, bill: Bill): string {
     `*${VENUE.name}*`,
     `Bill ${b.code || b.id.slice(0, 6)} · ${dateLabel(b.date)}`,
     `${b.table} · ${fmtH(b.startH)}–${fmtH(b.startH + b.hours)}`,
-    "",
   ];
+  if (b.name && b.name !== "Walk-in") out.push(b.name);
+  out.push("");
   for (const l of bill.lines) {
     const qty = l.qty > 1 ? `${l.qty}× ` : "";
     out.push(`${qty}${l.label} — ${inr(l.amount)}`);
   }
-  out.push("", `*Total ${inr(bill.total)}*`, payLabel(b), "", "Thanks for playing. See you again!");
+  out.push("", `*Total ${inr(bill.total)}*`, payLabel(b));
+
+  const link = receiptLink(b);
+  if (link) out.push("", `Your bill: ${link}`);
+
+  out.push("", "Thanks for playing. See you again!");
   return out.join("\n");
 }
 
-/** wa.me deep link. Without a valid mobile it opens the contact chooser. */
-export function whatsAppLink(b: Booking, text: string): string {
-  const mobile = digitsOnly(b.phone || "");
+/** The customer-facing bill page, once the tab has been settled. */
+export function receiptLink(b: Booking): string | null {
+  return b.receiptToken ? `${SITE_ORIGIN}/r/${b.receiptToken}` : null;
+}
+
+/**
+ * wa.me deep link. `to` overrides the number on the booking — the counter often
+ * only learns the mobile when the customer asks for their bill. Without a valid
+ * number WhatsApp opens on the contact chooser instead of a chat.
+ */
+export function whatsAppLink(b: Booking, text: string, to?: string): string {
+  const mobile = digitsOnly(to ?? b.phone ?? "");
   const q = `?text=${encodeURIComponent(text)}`;
   return isValidMobile(mobile) ? `https://wa.me/91${mobile}${q}` : `https://wa.me/${q}`;
 }

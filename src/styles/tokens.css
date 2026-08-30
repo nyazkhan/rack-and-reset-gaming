@@ -1,6 +1,7 @@
 /* =========================================================================
    Minimal v7 design tokens. Single theme — no runtime switching.
-   Palette is the official kit palette (src/theme/palette.json).
+   Palette is the official kit palette. src/theme/palette.json holds the
+   source values for reference — nothing imports it; these are the live tokens.
    ========================================================================= */
 
 :root {

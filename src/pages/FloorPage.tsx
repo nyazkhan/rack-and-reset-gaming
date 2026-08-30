@@ -14,13 +14,21 @@ import { fmtH, inr } from "@/lib/formatters";
 import type { FloorTable } from "@/hooks/useFloor";
 import type { Booking } from "@/types";
 
-function useClock(): string {
+/**
+ * Its own component so the tick stays local. As a hook on the page it
+ * re-rendered every card, every sheet and every open input once a second.
+ */
+function Clock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
-  return now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return (
+    <span className="ct-clock">
+      {now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false })}
+    </span>
+  );
 }
 
 function TableCard({ t, onOpen }: { t: FloorTable; onOpen: (t: FloorTable) => void }) {
@@ -63,7 +71,6 @@ export function FloorPage() {
   const { role } = useAuth();
   const { resources, rateRules, loading: loadingResources } = useResources();
   const floor = useFloor(resources);
-  const clock = useClock();
 
   const [seating, setSeating] = useState<FloorTable | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -104,7 +111,7 @@ export function FloorPage() {
       <header className="ct-top">
         <div className="row gap-14">
           <LogoBadge size={34} />
-          <span className="ct-clock">{clock}</span>
+          <Clock />
         </div>
 
         <div className="ct-stats">

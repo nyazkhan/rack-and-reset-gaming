@@ -5,12 +5,13 @@ import { Button, Chip } from "@/components/ui";
 import { LogoPlaque } from "@/components/layout/Logo";
 import { db, isDemo } from "@/services/firebase";
 import { demoBookings, demoOrders } from "@/lib/demoData";
-import { billLinesFromBooking } from "@/lib/bookings";
+import { billLinesFromBooking, updateBookingContact } from "@/lib/bookings";
 import { payLabel, receiptFile, receiptText, whatsAppLink } from "@/lib/receipt";
 import type { Bill } from "@/lib/bookings";
 import { foodTotal, gstSummary, isActive, metrics, tableTotal } from "@/lib/analytics";
 import { VENUE } from "@/lib/constants";
 import { dateLabel, fmtH, inr, todayStr } from "@/lib/formatters";
+import { digitsOnly, formatMobile, isValidMobile } from "@/lib/phone";
 import type { Booking, Order } from "@/types";
 
 type Report = "receipt" | "day" | "gst";
@@ -233,43 +234,84 @@ function GstReport({ rows, from, to }: { rows: Booking[]; from: string; to: stri
 /**
  * Sends the bill to the customer.
  *
- * WhatsApp is a real link, not a scripted `window.open` — a popup blocker will
- * swallow the latter, and the button has to be dependable. It carries the
- * itemised bill as text, which is the only thing a wa.me link can carry.
+ * The counter often settles a walk-in before anyone asks for a receipt, so the
+ * booking frequently has no mobile on it. Rather than opening WhatsApp on the
+ * contact chooser, the details are editable here and saved back to the booking,
+ * which also puts them on the printed bill and the shared image.
  *
- * The picture of the bill is a second, separate action, because attaching a
- * file is only possible through the native share sheet. Offering it as "share"
- * on a desktop would hand the manager an OS dialog with no WhatsApp in it,
- * which is exactly the wrong outcome.
+ * WhatsApp is a real link, not a scripted `window.open` — a popup blocker will
+ * swallow the latter. It carries the itemised bill as text, which is the only
+ * thing a wa.me link can carry; the picture of the bill is a separate action,
+ * because attaching a file is only possible through the native share sheet.
  */
-function ShareReceipt({ booking, bill }: { booking: Booking; bill: Bill }) {
+function ShareReceipt({
+  booking,
+  bill,
+  onSaved,
+}: {
+  booking: Booking;
+  bill: Bill;
+  onSaved: (patch: { name?: string; phone?: string }) => void;
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [name, setName] = useState(booking.name === "Walk-in" ? "" : booking.name || "");
+  const [phone, setPhone] = useState(digitsOnly(booking.phone || ""));
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState("");
 
   // Built ahead of the click: Safari drops the user-gesture permission across
   // an await, so the image has to be ready before the button is pressed.
   useEffect(() => {
     let alive = true;
-    void receiptFile(booking, bill).then((f) => {
+    void receiptFile({ ...booking, name: name.trim() || booking.name, phone }, bill).then((f) => {
       if (alive) setFile(f);
     });
     return () => {
       alive = false;
     };
-  }, [booking, bill]);
+  }, [booking, bill, name, phone]);
+
+  // The message reflects what is typed, not only what has been saved — the
+  // manager should not have to press Save to get the name into the bill.
+  const edited: Booking = {
+    ...booking,
+    name: name.trim() || booking.name,
+    phone: isValidMobile(phone) ? phone : booking.phone,
+  };
 
   const nav = navigator as Navigator & {
     canShare?: (d: unknown) => boolean;
     share?: (d: unknown) => Promise<void>;
   };
   const canShareFile = !!file && !!nav.share && !!nav.canShare?.({ files: [file] });
+  const ready = isValidMobile(phone);
+
+  const save = useCallback(async () => {
+    const patch: { name?: string; phone?: string } = {};
+    const n = name.trim();
+    if (n && n !== booking.name) patch.name = n;
+    if (isValidMobile(phone) && phone !== booking.phone) patch.phone = phone;
+    if (!Object.keys(patch).length) return;
+    setSaving(true);
+    setSaved("");
+    try {
+      await updateBookingContact(booking.id, patch);
+      onSaved(patch);
+      setSaved("Saved to this bill.");
+    } catch (e) {
+      setSaved(e instanceof Error ? e.message : "Could not save.");
+    } finally {
+      setSaving(false);
+    }
+  }, [booking.id, booking.name, booking.phone, name, phone, onSaved]);
 
   const sendImage = useCallback(async () => {
     if (!file) return;
     setBusy(true);
     try {
       if (canShareFile && nav.share) {
-        await nav.share({ files: [file], text: receiptText(booking, bill) });
+        await nav.share({ files: [file], text: receiptText(edited, bill) });
         return;
       }
       // No share sheet: hand over the PNG so it can be attached by hand.
@@ -289,18 +331,40 @@ function ShareReceipt({ booking, bill }: { booking: Booking; bill: Bill }) {
   }, [file, canShareFile, nav, booking, bill]);
 
   return (
-    <>
+    <div className="share">
+      <input
+        className="share__in"
+        placeholder="Customer name"
+        aria-label="Customer name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <input
+        className="share__in"
+        type="tel"
+        inputMode="numeric"
+        placeholder="Mobile — 10 digits"
+        aria-label="Customer mobile"
+        value={formatMobile(phone)}
+        onChange={(e) => setPhone(digitsOnly(e.target.value).slice(0, 10))}
+      />
+      <Button size="sm" variant="quiet" disabled={saving} onClick={() => void save()}>
+        {saving ? "Saving…" : "Save"}
+      </Button>
+
       <a
-        href={whatsAppLink(booking, receiptText(booking, bill))}
+        href={whatsAppLink(edited, receiptText(edited, bill), phone)}
         target="_blank"
         rel="noreferrer"
+        title={ready ? undefined : "Add a 10-digit mobile to send straight to the customer"}
       >
-        <Button size="sm">Send on WhatsApp</Button>
+        <Button size="sm">{ready ? "Send on WhatsApp" : "Open WhatsApp"}</Button>
       </a>
       <Button size="sm" variant="ghost" disabled={!file || busy} onClick={() => void sendImage()}>
         {canShareFile ? "Share bill image" : "Save bill image"}
       </Button>
-    </>
+      {saved && <span className="share__note">{saved}</span>}
+    </div>
   );
 }
 
@@ -428,7 +492,11 @@ export function PrintPage() {
 
         <div className="row gap-8">
           {report === "receipt" && booking && bill && (
-            <ShareReceipt booking={booking} bill={bill} />
+            <ShareReceipt
+              booking={booking}
+              bill={bill}
+              onSaved={(patch) => setBooking((b) => (b ? { ...b, ...patch } : b))}
+            />
           )}
           <Button size="sm" onClick={() => window.print()}>
             Print

@@ -44,3 +44,16 @@
   .print-shell, .doc { padding: 0; }
   .doc { page-break-inside: avoid; }
 }
+
+/* ---- Share row (screen only; the print bar is .no-print) ----------------- */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.share__in {
+  width: 168px; padding: 8px 11px; font: inherit; font-size: 14px;
+  border: 1px solid #ddd; border-radius: 9px; background: #fff; color: #111;
+}
+.share__in::placeholder { color: #9aa0a6; }
+.share__note { font-size: 12px; color: #cfe8dc; }
+@media (max-width: 720px) {
+  .share { width: 100%; }
+  .share__in { flex: 1 1 140px; width: auto; }
+}

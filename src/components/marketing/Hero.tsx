@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Button } from "@/components/ui";
 import { VENUE } from "@/lib/constants";
 import { SnookerTable } from "./SnookerTable";
@@ -62,10 +61,3 @@ export function Hero() {
     </section>
   );
 }
-
-/** Kept as a named export so the router/page contract does not change. */
-export function PlaySection() {
-  return null;
-}
-
-export { Link };

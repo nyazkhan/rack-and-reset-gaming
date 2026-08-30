@@ -209,3 +209,7 @@
   .ct-srow__who { flex: 1 1 100%; }
   .ct-srow__amt { margin-left: auto; }
 }
+
+/* A required field the manager has skipped. */
+.field__hint--bad { color: var(--error-dark); }
+.ct input[aria-invalid="true"], .modal input[aria-invalid="true"] { border-color: var(--error); }

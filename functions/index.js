@@ -17,9 +17,11 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onDocumentUpdated, onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { onRequest } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const { logger } = require("firebase-functions");
 const { sendWhatsAppTemplate, toWaPhone } = require("./msg91");
+const { mintToken, isPrefetch, renderReceipt, renderGone } = require("./receipt");
 
 initializeApp();
 const db = getFirestore();
@@ -27,6 +29,16 @@ const db = getFirestore();
 const msg91Authkey = defineSecret("MSG91_AUTHKEY");
 
 const REGION = "asia-south1";
+
+/** Kept in step with src/lib/constants.ts — the customer sees this on the bill. */
+const VENUE = {
+  name: "Rack & Reset Gaming",
+  addressShort: "Sector 86, Faridabad",
+  phone: "+91 78383 29347",
+};
+const SITE_ORIGIN = "https://www.rackresetgaming.com";
+
+const DEFAULT_LINK_DAYS = 7;
 
 async function loadOpsSettings() {
   const snap = await db.doc("settings/ops").get();
@@ -355,5 +367,146 @@ exports.bookingReminders = onSchedule(
     }
 
     logger.info("bookingReminders done", { date: kolkata, candidates: snap.size, sent });
+  }
+);
+
+
+/* ------------------------------------------------------------------ *
+ * Public receipt links
+ * ------------------------------------------------------------------ */
+
+/**
+ * Serves one bill to whoever holds its token. Hosting rewrites /r/** here, so
+ * the customer sees a link on the venue's own domain rather than a
+ * cloudfunctions.net URL they would reasonably distrust.
+ */
+exports.receipt = onRequest({ region: REGION, invoker: "public" }, async (req, res) => {
+  // Accept /r/<token>, /<token> and ?t=<token>, with or without a trailing
+  // slash — the link gets pasted, forwarded and rewritten before it reaches us.
+  const token = String(req.query.t || req.path.replace(/^\/(r\/)?/, "") || "")
+    .trim()
+    .replace(/\/+$/, "")
+    .toLowerCase();
+
+  res.set("Cache-Control", "no-store");
+  res.set("Content-Type", "text/html; charset=utf-8");
+
+  if (!/^[0-9a-f]{32}$/.test(token)) {
+    res.status(404).send(renderGone(VENUE, "That link is not valid."));
+    return;
+  }
+
+  try {
+    const snap = await db
+      .collection("bookings")
+      .where("receiptToken", "==", token)
+      .limit(1)
+      .get();
+
+    if (snap.empty) {
+      res.status(404).send(renderGone(VENUE, "That bill is no longer available."));
+      return;
+    }
+
+    const docRef = snap.docs[0].ref;
+    const booking = { id: snap.docs[0].id, ...snap.docs[0].data() };
+
+    const expires = booking.receiptExpiresAt;
+    if (expires && typeof expires.toMillis === "function" && expires.toMillis() < Date.now()) {
+      res.status(410).send(renderGone(VENUE, "This bill link has expired."));
+      return;
+    }
+
+    // A link preview must never burn a view — WhatsApp fetches the URL to build
+    // its card before the customer has touched it.
+    const prefetch = isPrefetch(req);
+    const settings = await loadOpsSettings();
+    const maxViews = Number(settings.receiptMaxViews) || 0;
+    const seen = Number(booking.receiptViews) || 0;
+
+    if (!prefetch && maxViews > 0 && seen >= maxViews) {
+      res.status(410).send(renderGone(VENUE, "This bill has already been opened."));
+      return;
+    }
+
+    const orders = await db
+      .collection("orders")
+      .where("bookingId", "==", booking.id)
+      .get()
+      .then((s) => s.docs.map((d) => d.data()))
+      .catch(() => []);
+
+    if (!prefetch) {
+      await docRef.set(
+        { receiptViews: FieldValue.increment(1), receiptSeenAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+    }
+
+    res.status(200).send(renderReceipt({ booking, orders, venue: VENUE }));
+  } catch (e) {
+    logger.error("Receipt link failed", e);
+    res.status(500).send(renderGone(VENUE, "We could not load that bill just now."));
+  }
+});
+
+/**
+ * Tab settled → mint a link and WhatsApp the bill to the customer. This is the
+ * only automatic message the customer gets after paying, so it carries the
+ * total and a link to the itemised bill.
+ */
+exports.onBookingSettled = onDocumentUpdated(
+  {
+    document: "bookings/{bookingId}",
+    region: REGION,
+    secrets: [msg91Authkey],
+  },
+  async (event) => {
+    const before = event.data.before.data() || {};
+    const after = event.data.after.data() || {};
+
+    if (before.status === "completed" || after.status !== "completed") return;
+    if (after.waReceiptSent) return;
+    if (!toWaPhone(after.phone)) {
+      logger.info("Settled booking has no usable phone", event.params.bookingId);
+      return;
+    }
+
+    const settings = await loadOpsSettings();
+
+    // The counter mints the token when it settles the tab, so the link works
+    // whether or not this function ever runs. Only fill in a gap here — never
+    // overwrite, or a link the customer already holds would stop working.
+    let token = after.receiptToken;
+    if (!token) {
+      const days = Number(settings.receiptLinkDays) || DEFAULT_LINK_DAYS;
+      token = mintToken();
+      await event.data.after.ref.set(
+        {
+          receiptToken: token,
+          receiptViews: 0,
+          receiptExpiresAt: new Date(Date.now() + days * 86400000),
+        },
+        { merge: true }
+      );
+    }
+
+    await trySend({
+      authkey: msg91Authkey.value(),
+      settings,
+      kind: "notifyReceipt",
+      phone: after.phone,
+      uid: after.uid,
+      templateField: "waTemplateReceipt",
+      flagPath: "waReceiptSent",
+      docRef: event.data.after.ref,
+      // {{1}} name  {{2}} total  {{3}} table  {{4}} bill link
+      bodyValues: [
+        after.name || "Guest",
+        "Rs " + Math.round(Number(after.total) || 0),
+        after.table || after.resource || "—",
+        `${SITE_ORIGIN}/r/${token}`,
+      ],
+    });
   }
 );

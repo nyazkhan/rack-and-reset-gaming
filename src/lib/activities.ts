@@ -142,5 +142,3 @@ export const ACTIVITIES: Activity[] = [
 export const activityBySlug = (slug: string): Activity | undefined =>
   ACTIVITIES.find((a) => a.slug === slug);
 
-export const activityByType = (type: ResourceType): Activity | undefined =>
-  ACTIVITIES.find((a) => a.resourceType === type);
