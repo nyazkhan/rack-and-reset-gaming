@@ -1,116 +1,136 @@
-import { Link } from "react-router-dom";
-import { useTheme } from "@/hooks/useTheme";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { VENUE } from "@/lib/constants";
+import { ACTIVITIES } from "@/lib/activities";
 import { canSeeAdmin, canSeeKitchen } from "@/lib/roles";
 import { Button } from "@/components/ui";
+import { Brand } from "./Brand";
+import { initials } from "@/lib/formatters";
 
-const LINKS = [
-  { href: "#tables", label: "Tables", icon: "◉" },
-  { href: "#menu", label: "Menu", icon: "▤" },
-  { href: "#book", label: "Book", icon: "◷" },
-  { href: "#visit", label: "Visit", icon: "⚑" },
-];
-
-interface Props {
-  onSignIn: () => void;
-}
-
-/**
- * One nav, three structures. `sticky-top` is a blurred top bar, `sidebar-left`
- * becomes a bottom bar under 900px, `centered-minimal` stacks logo over links.
- */
-export function PublicNav({ onSignIn }: Props) {
-  const { theme } = useTheme();
+export function PublicNav({ onSignIn }: { onSignIn: () => void }) {
   const { user, role } = useAuth();
-  const variant = theme.layout.publicNav;
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [playOpen, setPlayOpen] = useState(false);
+  const playRef = useRef<HTMLDivElement>(null);
 
-  const brand = (
-    <Link to="/" className="brand">
-      Rack &amp; Reset <b>Gaming</b>
-    </Link>
-  );
+  useEffect(() => {
+    setMenuOpen(false);
+    setPlayOpen(false);
+  }, [pathname]);
 
-  const links = (
-    <nav className="nav__links" aria-label="Sections">
-      {LINKS.map((l) => (
-        <a key={l.href} href={l.href}>
-          {variant === "sidebar-left" && (
-            <span className="nav__ico" aria-hidden="true">
-              {l.icon}
-            </span>
-          )}
-          {l.label}
-        </a>
-      ))}
-      {canSeeKitchen(role) && (
-        <Link to="/kitchen">
-          {variant === "sidebar-left" && <span className="nav__ico">▦</span>}
-          Kitchen
-        </Link>
-      )}
-      {canSeeAdmin(role) && (
-        <Link to="/admin">
-          {variant === "sidebar-left" && <span className="nav__ico">✦</span>}
-          Admin
-        </Link>
-      )}
-    </nav>
-  );
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!playOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!playRef.current?.contains(e.target as Node)) setPlayOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPlayOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [playOpen]);
+
+  const name = user?.displayName || user?.email?.split("@")[0] || "Account";
+  const onPlayPage = ACTIVITIES.some((a) => pathname === `/${a.slug}`);
 
   const account = user ? (
     <Link to="/dashboard" className="userchip">
-      <span aria-hidden="true">◍</span>
-      {user.displayName || user.email?.split("@")[0] || "Account"}
+      <span className="avatar avatar--sm" aria-hidden="true">
+        {initials(name)}
+      </span>
+      {name}
     </Link>
   ) : (
-    <Button size="sm" variant="ghost" onClick={onSignIn}>
+    <Button size="sm" onClick={onSignIn}>
       Sign in
     </Button>
   );
 
-  const phone = (
-    <a className="tel-link" href={VENUE.phoneHref}>
-      {VENUE.phone}
-    </a>
-  );
-
-  if (variant === "sidebar-left") {
-    return (
-      <aside className="nav--sidebar-left" aria-label="Primary">
-        {brand}
-        {links}
-        <div className="nav__cta">
-          {phone}
-          {account}
-        </div>
-      </aside>
-    );
-  }
-
-  if (variant === "centered-minimal") {
-    return (
-      <header className="nav--centered-minimal">
-        <div className="nav__top">
-          {phone}
-          {brand}
-          {account}
-        </div>
-        {links}
-      </header>
-    );
-  }
-
   return (
-    <header className="nav--sticky-top">
-      <div className="nav__in">
-        {brand}
-        {links}
-        <div className="nav__cta">
-          {phone}
-          {account}
+    <>
+      <header className="pubnav">
+        <div className="pubnav__in">
+          <Brand />
+
+          <nav className="pubnav__links" aria-label="Primary">
+            <div className="playmenu" ref={playRef}>
+              <button
+                className={`playmenu__btn${onPlayPage ? " is-on" : ""}`}
+                aria-expanded={playOpen}
+                aria-haspopup="true"
+                onClick={() => setPlayOpen((v) => !v)}
+              >
+                Play <span aria-hidden="true">▾</span>
+              </button>
+              {playOpen && (
+                <div className="playmenu__panel" role="menu">
+                  {ACTIVITIES.map((a) => (
+                    <Link key={a.slug} to={`/${a.slug}`} role="menuitem" className="playmenu__item">
+                      <b>{a.name}</b>
+                      <span>{a.eyebrow}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+            <Link to="/food" className={pathname === "/food" ? "is-on" : undefined}>
+              Food
+            </Link>
+            <Link to="/book" className={pathname === "/book" ? "is-on" : undefined}>
+              Book
+            </Link>
+            <Link to="/#visit">Visit</Link>
+            {canSeeKitchen(role) && <Link to="/kitchen">Kitchen</Link>}
+            {canSeeAdmin(role) && <Link to="/admin">Admin</Link>}
+          </nav>
+
+          <div className="pubnav__cta">
+            <a className="tel-link" href={VENUE.phoneHref}>
+              {VENUE.phone}
+            </a>
+            {account}
+            <button
+              className="pubnav__burger"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+            >
+              {menuOpen ? "✕" : "☰"}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {menuOpen && (
+        <div className="mobile-menu">
+          <p className="mobile-menu__label">Play</p>
+          {ACTIVITIES.map((a) => (
+            <Link key={a.slug} to={`/${a.slug}`}>
+              {a.name}
+            </Link>
+          ))}
+          <p className="mobile-menu__label">Visit us</p>
+          <Link to="/food">Food menu</Link>
+          <Link to="/book">Book a table</Link>
+          <Link to="/#visit">Find us</Link>
+          {canSeeKitchen(role) && <Link to="/kitchen">Kitchen board</Link>}
+          {canSeeAdmin(role) && <Link to="/admin">Admin</Link>}
+          <a className="mobile-menu__call" href={VENUE.phoneHref}>
+            Call {VENUE.phone}
+          </a>
+        </div>
+      )}
+    </>
   );
 }

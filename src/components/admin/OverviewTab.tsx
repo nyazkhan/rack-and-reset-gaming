@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { Button, Card, Chip } from "@/components/ui";
+import { Card, Chip } from "@/components/ui";
 import { KpiRow } from "./KpiRow";
 import { RevenueChart } from "./RevenueChart";
 import { Heatmap } from "./Heatmap";
@@ -92,36 +91,35 @@ export function OverviewTab({
         <Chip size="sm" active={compare} onClick={() => setCompare((v) => !v)}>
           Compare previous
         </Chip>
-        <Link to={`/print?report=day&from=${range.from}&to=${range.to}`}>
-          <Button size="sm" variant="ghost">
-            Day closing
-          </Button>
-        </Link>
-        <Link to={`/print?report=gst&from=${range.from}&to=${range.to}`}>
-          <Button size="sm" variant="ghost">
-            GST report
-          </Button>
-        </Link>
       </div>
 
       <KpiRow
+        cols={4}
         items={[
-          { label: "Revenue", value: m.rev, money: true, delta: compare ? delta(m.rev, pm.rev) : null, sub: `${m.live.length} bookings` },
-          { label: "Table", value: m.table, money: true, delta: compare ? delta(m.table, pm.table) : null },
-          { label: "Food", value: m.food, money: true, delta: compare ? delta(m.food, pm.food) : null, sub: `${m.attach}% attach` },
+          { label: "Revenue", value: m.rev, money: true, tint: "primary", delta: compare ? delta(m.rev, pm.rev) : null, sub: `${m.live.length} bookings` },
+          { label: "Table charges", value: m.table, money: true, tint: "info", delta: compare ? delta(m.table, pm.table) : null, sub: `${m.hrs} hours sold` },
+          { label: "Food & drink", value: m.food, money: true, tint: "warning", delta: compare ? delta(m.food, pm.food) : null, sub: `${m.attach}% of tables ordered` },
+          { label: "Cancelled", value: `${m.cancelRate}%`, tint: "error", sub: `${m.cancelled.length} of ${rows.length} bookings` },
+        ]}
+      />
+
+      <KpiRow
+        cols={4}
+        items={[
+          { label: "Avg booking value", value: inr(m.avg), delta: compare ? delta(m.avg, pm.avg) : null },
           { label: "Hours sold", value: m.hrs, delta: compare ? delta(m.hrs, pm.hrs) : null },
-          { label: "Avg booking", value: inr(m.avg), delta: compare ? delta(m.avg, pm.avg) : null },
-          { label: "Cancelled", value: `${m.cancelRate}%`, sub: `${m.cancelled.length} of ${rows.length}` },
+          { label: "Confirmed", value: m.confirmed, sub: `${m.done} completed` },
+          { label: "GST collected", value: m.gst, money: true },
         ]}
       />
 
       <Card>
-        <div className="panel-head">
+        <div className="card__head">
           <div>
-            <h3 className="panel-title" style={{ fontSize: 17 }}>
+            <h3 className="card__title">
               Revenue by day
             </h3>
-            <p className="panel-sub">
+            <p className="card__sub">
               {range.from} → {range.to}
               {compare ? ` · vs ${prevRange.from} → ${prevRange.to}` : ""}
             </p>
@@ -132,8 +130,8 @@ export function OverviewTab({
 
       <div className="fac-grid">
         <Card>
-          <div className="panel-head">
-            <h3 className="panel-title" style={{ fontSize: 17 }}>
+          <div className="card__head">
+            <h3 className="card__title">
               Busiest hours
             </h3>
           </div>
@@ -141,8 +139,8 @@ export function OverviewTab({
         </Card>
 
         <Card>
-          <div className="panel-head">
-            <h3 className="panel-title" style={{ fontSize: 17 }}>
+          <div className="card__head">
+            <h3 className="card__title">
               Top items
             </h3>
             <div className="row gap-6">
@@ -170,8 +168,8 @@ export function OverviewTab({
       </div>
 
       <Card>
-        <div className="panel-head">
-          <h3 className="panel-title" style={{ fontSize: 17 }}>
+        <div className="card__head">
+          <h3 className="card__title">
             Tax position
           </h3>
         </div>

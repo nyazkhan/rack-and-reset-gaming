@@ -1,13 +1,24 @@
 import { useState } from "react";
 import { Button, Modal, SelectField, TextField, useToast } from "@/components/ui";
 import { useBooking } from "@/hooks/useBooking";
-import { SlotPicker, DurationPicker, GuestPicker } from "@/components/marketing/BookingControls";
+import {
+  ACTIVITY_LABEL,
+  DurationChips,
+  GuestPicker,
+  SlotGroups,
+} from "@/components/booking/BookingPieces";
 import { bookingCode, saveBooking } from "@/lib/bookings";
 import { fmtH, inr, todayStr } from "@/lib/formatters";
-import { isLounge } from "@/lib/resources";
+import type { ActivityId } from "@/hooks/useBooking";
 import type { PayMethod, RateRule, Resource } from "@/types";
 
-/** Staff-side walk-in booking. Same slot logic as the public form. */
+const ORDER: ActivityId[] = ["snooker", "pool", "console", "lounge"];
+
+/**
+ * Staff-side walk-in booking. Same availability engine as the public widget,
+ * but the table is always chosen explicitly — staff are usually booking a
+ * specific table the customer is standing next to.
+ */
 export function NewBookingModal({
   open,
   onClose,
@@ -26,10 +37,12 @@ export function NewBookingModal({
   const [payMethod, setPayMethod] = useState<PayMethod>("venue");
   const [busy, setBusy] = useState(false);
 
+  const types = ORDER.filter((t) => resources.some((r) => r.type === t));
+
   const submit = async () => {
     const r = bk.resource;
     if (!r || bk.startH === null) {
-      toast("Pick a table and a start time.", "error");
+      toast("Pick a start time first.", "error");
       return;
     }
     if (!name.trim()) {
@@ -47,7 +60,7 @@ export function NewBookingModal({
         date: bk.date,
         startH: bk.startH,
         hours: bk.hours,
-        guests: isLounge(r) ? bk.guests : null,
+        guests: bk.activity === "lounge" ? bk.guests : null,
         rate: r.rate,
         tableAmt: bk.charge.amt,
         discount: bk.charge.disc,
@@ -63,6 +76,7 @@ export function NewBookingModal({
       toast(`Booked — ${saved.code}`, "ok");
       setName("");
       setPhone("");
+      await bk.refresh();
       onClose();
     } catch (e) {
       toastError(e);
@@ -75,16 +89,13 @@ export function NewBookingModal({
     <Modal open={open} onClose={onClose} title="New booking" wide>
       <div className="form-grid cols-2">
         <SelectField
-          label="Table or station"
-          value={bk.resource?.id ?? ""}
-          onChange={(e) => {
-            const r = resources.find((x) => x.id === e.target.value);
-            if (r) bk.setResource(r);
-          }}
+          label="Activity"
+          value={bk.activity}
+          onChange={(e) => bk.setActivity(e.target.value as ActivityId)}
         >
-          {resources.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name} · {inr(r.rate)}/hr
+          {types.map((t) => (
+            <option key={t} value={t}>
+              {ACTIVITY_LABEL[t]}
             </option>
           ))}
         </SelectField>
@@ -105,40 +116,52 @@ export function NewBookingModal({
         />
       </div>
 
-      <div style={{ margin: "16px 0" }}>
-        <label className="field__label">Start time</label>
-        <SlotPicker bk={bk} />
-      </div>
-
-      <div className="row gap-20 wrapf">
-        <div>
-          <label className="field__label">Duration</label>
-          <DurationPicker bk={bk} />
-        </div>
+      <div style={{ marginTop: 18 }}>
+        <label className="field__label">Duration</label>
+        <DurationChips bk={bk} />
         <GuestPicker bk={bk} />
-        <div className="grow">
-          <SelectField
-            label="Payment"
-            value={payMethod}
-            onChange={(e) => setPayMethod(e.target.value as PayMethod)}
-          >
-            <option value="venue">Pay at venue</option>
-            <option value="online">Paid online</option>
-          </SelectField>
-        </div>
       </div>
 
-      {bk.warning && (
-        <p className="field__error" style={{ marginTop: 12 }} role="alert">
-          {bk.warning}
-        </p>
+      <div style={{ marginTop: 18 }}>
+        <label className="field__label">Start time</label>
+        <SlotGroups bk={bk} />
+      </div>
+
+      {bk.startH !== null && (
+        <div style={{ marginTop: 18 }}>
+          <label className="field__label">Table</label>
+          <div className="picks">
+            {bk.freeNow.map((r) => (
+              <button
+                key={r.id}
+                className={`pick${bk.resource?.id === r.id ? " is-on" : ""}`}
+                aria-pressed={bk.resource?.id === r.id}
+                onClick={() => bk.setResource(r)}
+              >
+                <b>{r.name}</b>
+                <small>{inr(r.rate)}/hr</small>
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
-      <div className="sumline total" style={{ marginTop: 14 }}>
+      <div style={{ marginTop: 18 }}>
+        <SelectField
+          label="Payment"
+          value={payMethod}
+          onChange={(e) => setPayMethod(e.target.value as PayMethod)}
+        >
+          <option value="venue">Pay at venue</option>
+          <option value="online">Paid online</option>
+        </SelectField>
+      </div>
+
+      <div className="sumline total" style={{ marginTop: 16 }}>
         <span>
           {bk.startH === null
             ? "Pick a start time"
-            : `${fmtH(bk.startH)}–${fmtH(bk.startH + bk.hours)}`}
+            : `${bk.resource?.name} · ${fmtH(bk.startH)}–${fmtH(bk.startH + bk.hours)}`}
         </span>
         <span>{inr(bk.charge.amt)}</span>
       </div>

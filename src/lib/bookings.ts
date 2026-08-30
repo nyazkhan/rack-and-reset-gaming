@@ -17,6 +17,9 @@ import { cartToOrderItems, createOrder } from "./orders";
 import { upsertCustomerFromBooking } from "./customers";
 import type { Booking, BookingStatus, Order } from "@/types";
 
+/** The slice of a slot document availability actually needs. */
+export type Slot = Pick<Booking, "startH" | "hours">;
+
 /** Confirmed slots for one resource on one date. Fails open: a timeout shows slots free. */
 export async function dayBookings(table: string, date: string): Promise<Pick<Booking, "startH" | "hours">[]> {
   if (isDemo()) return [];
@@ -36,6 +39,37 @@ export async function dayBookings(table: string, date: string): Promise<Pick<Boo
   } catch (e) {
     console.warn("Availability check failed — showing slots as free.", e);
     return [];
+  }
+}
+
+/**
+ * Every confirmed slot for a date, keyed by resource name — one query for the
+ * whole venue rather than one per table. `date` is a single-field equality, so
+ * Firestore indexes it automatically and `slots` is already publicly readable.
+ */
+export async function dayBookingsAll(date: string): Promise<Map<string, Slot[]>> {
+  const byTable = new Map<string, Slot[]>();
+  if (isDemo()) return byTable;
+  try {
+    const q = query(collection(db(), "slots"), where("date", "==", date));
+    const snap = await withTimeout(getDocs(q), 6000, null);
+    if (!snap) {
+      console.warn("Availability check timed out — showing everything as free.");
+      return byTable;
+    }
+    for (const d of snap.docs) {
+      const s = d.data() as Slot & { status?: string; table?: string };
+      if (s.status && s.status !== "confirmed") continue;
+      const key = s.table || "";
+      if (!key) continue;
+      const list = byTable.get(key);
+      if (list) list.push({ startH: s.startH, hours: s.hours });
+      else byTable.set(key, [{ startH: s.startH, hours: s.hours }]);
+    }
+    return byTable;
+  } catch (e) {
+    console.warn("Availability check failed — showing everything as free.", e);
+    return byTable;
   }
 }
 
@@ -131,14 +165,17 @@ export async function setBookingStatus(bookingId: string, status: BookingStatus)
   }
 }
 
-/** Start time as a real Date. Hours ≥ 24 belong to the following calendar day. */
+/**
+ * Start time as a real Date. Hours >= 24 belong to the following calendar day,
+ * which `setHours` already handles by overflowing — nudging the date as well
+ * would land the session a full day late.
+ */
 export function bookingStart(b: Pick<Booking, "date" | "startH">): Date | null {
   const [y, m, d] = String(b.date || "").split("-").map(Number);
   if (!y || !m || !d) return null;
   const h = Number(b.startH) || 0;
   const start = new Date(y, m - 1, d, 0, 0, 0, 0);
   start.setHours(Math.floor(h), Math.round((h % 1) * 60), 0, 0);
-  if (h >= 24) start.setDate(start.getDate() + 1);
   return start;
 }
 

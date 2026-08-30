@@ -23,8 +23,8 @@ export function CartBar({ cart, open, onOpen, onClose, onAddToBooking, onOrderNo
   return (
     <>
       <button className="fab" onClick={onOpen}>
-        <span aria-hidden="true">▤</span>
-        {cart.count} item{cart.count > 1 ? "s" : ""} · {inr(cart.total)}
+        <span className="fab__count">{cart.count}</span>
+        View order · {inr(cart.total)}
       </button>
 
       <Drawer open={open} onClose={onClose} title="Your order">

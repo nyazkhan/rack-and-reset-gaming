@@ -8,7 +8,8 @@ import { db, isDemo } from "@/services/firebase";
 import { demoBookings, demoCustomers } from "@/lib/demoData";
 import { cancelBooking, canCancelBooking } from "@/lib/bookings";
 import { setCustomerFields, syncCustomerProfile } from "@/lib/customers";
-import { dateLabel, fmtH, inr, phoneOk } from "@/lib/formatters";
+import { dateLabel, fmtH, inr } from "@/lib/formatters";
+import { digitsOnly, formatMobile, isValidMobile } from "@/lib/phone";
 import { LOYALTY_VISITS_PER_CREDIT } from "@/lib/constants";
 import type { Booking, Customer } from "@/types";
 
@@ -19,7 +20,7 @@ const TABS = [
 ];
 
 export function DashboardPage() {
-  const { user, signOut } = useAuth();
+  const { user, phone: verifiedPhone, signOut } = useAuth();
   const { toast, error: toastError } = useToast();
   const orders = useMyOrders(user?.uid);
 
@@ -100,13 +101,17 @@ export function DashboardPage() {
 
   const saveProfile = useCallback(async () => {
     if (!user) return;
-    if (phone && !phoneOk(phone)) {
+    if (phone && !isValidMobile(phone)) {
       toast("Enter a valid 10-digit mobile number.", "error");
       return;
     }
     setSavingProfile(true);
     try {
-      await setCustomerFields(user.uid, { name: name.trim(), phone: phone.trim(), notifyWhatsApp });
+      await setCustomerFields(user.uid, {
+        name: name.trim(),
+        phone: digitsOnly(phone),
+        notifyWhatsApp,
+      });
       toast("Profile saved.", "ok");
     } catch (e) {
       toastError(e);
@@ -166,10 +171,10 @@ export function DashboardPage() {
         <div>
           {tab === "bookings" && (
             <Card>
-              <div className="panel-head">
+              <div className="card__head">
                 <div>
-                  <h2 className="panel-title">Your bookings</h2>
-                  <p className="panel-sub">{sorted.length} total</p>
+                  <h2 className="card__title">Your bookings</h2>
+                  <p className="card__sub">{sorted.length} total</p>
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => void load()}>
                   Refresh
@@ -216,10 +221,10 @@ export function DashboardPage() {
 
           {tab === "orders" && (
             <Card>
-              <div className="panel-head">
+              <div className="card__head">
                 <div>
-                  <h2 className="panel-title">Active orders</h2>
-                  <p className="panel-sub">Live from the kitchen</p>
+                  <h2 className="card__title">Active orders</h2>
+                  <p className="card__sub">Live from the kitchen</p>
                 </div>
               </div>
               {orders.length === 0 ? (
@@ -243,10 +248,10 @@ export function DashboardPage() {
 
           {tab === "profile" && (
             <Card>
-              <div className="panel-head">
+              <div className="card__head">
                 <div>
-                  <h2 className="panel-title">Profile</h2>
-                  <p className="panel-sub">Used on your bookings and receipts</p>
+                  <h2 className="card__title">Profile</h2>
+                  <p className="card__sub">Used on your bookings and receipts</p>
                 </div>
               </div>
               <form
@@ -261,9 +266,14 @@ export function DashboardPage() {
                   label="Mobile"
                   type="tel"
                   inputMode="numeric"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  hint="Booking confirmations and 'order ready' alerts go here."
+                  value={formatMobile(phone)}
+                  readOnly={!!verifiedPhone}
+                  onChange={(e) => setPhone(digitsOnly(e.target.value))}
+                  hint={
+                    verifiedPhone
+                      ? "This is the number you sign in with, so it can't be changed here."
+                      : "Booking confirmations and 'order ready' alerts go here."
+                  }
                 />
                 <label className="row gap-10" style={{ fontSize: 13.5 }}>
                   <input

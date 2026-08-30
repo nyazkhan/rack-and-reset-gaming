@@ -1,12 +1,41 @@
 import { MENU_SEED } from "./menuSeed";
 import { shiftDate, todayStr } from "./formatters";
+import { CLOSE_H, OPEN_H } from "./constants";
 import { stationForItem } from "./orders";
 import type { Booking, Customer, MenuDoc, Order } from "@/types";
 import type { RoleDoc } from "@/hooks/useAdminData";
 
-/** Sample data for preview mode, so every surface is explorable without Firebase. */
+/**
+ * Sample data for preview mode, so every surface is explorable without
+ * Firebase. Every booking's `total` must equal tableAmt + foodAmt + gst —
+ * otherwise the day-closing and GST reports do not foot, and preview mode
+ * stops being trustworthy for checking those reports.
+ */
+/**
+ * Today's sample sessions are anchored to the clock, not to fixed evening
+ * hours — otherwise the preview floor looks empty every afternoon and the
+ * counter screen cannot be rehearsed.
+ */
+function demoHours() {
+  const n = new Date();
+  let now = n.getHours() + (n.getMinutes() >= 30 ? 0.5 : 0);
+  if (now < OPEN_H) now += 24;
+  const clamp = (h: number) => Math.min(Math.max(h, OPEN_H), CLOSE_H - 2);
+  return {
+    /** Started an hour ago — in play, with food on the tab. */
+    running: clamp(Math.floor(now) - 1),
+    /** Started just now. */
+    fresh: clamp(Math.floor(now)),
+    /** Starts in two hours. */
+    later: clamp(Math.floor(now) + 2),
+    /** Ran out an hour ago and nobody settled it. */
+    overdue: clamp(Math.floor(now) - 3),
+  };
+}
+
 export function demoBookings(): Booking[] {
   const t = todayStr();
+  const h = demoHours();
   const d1 = shiftDate(t, -1);
   const d2 = shiftDate(t, -2);
   const d3 = shiftDate(t, -3);
@@ -21,15 +50,17 @@ export function demoBookings(): Booking[] {
   };
 
   return [
-    { ...base, id: "b1", code: "RR-4821", name: "Rohan", phone: "9876500000", table: "Snooker · Table 1", resourceId: "snooker-1", date: t, startH: 18, hours: 2, rate: 300, total: 749, tableAmt: 600, foodAmt: 142, gst: 7, status: "confirmed", food: [{ name: "Butter Paneer Bowl", qty: 1, price: 219 }, { name: "Cold Coffee", qty: 2, price: 119 }] },
-    { ...base, id: "b2", code: "RR-1097", name: "Aisha", phone: "9811100000", table: "Pool · Table 1", resourceId: "pool-1", date: t, startH: 19, hours: 2, rate: 200, total: 449, tableAmt: 400, foodAmt: 0, gst: 0, status: "confirmed", food: [] },
-    { ...base, id: "b3", code: "RR-2201", name: "Vikram", phone: "9900000000", table: "Atmosphere · Lounge 1", resourceId: "lounge-1", date: t, startH: 20, hours: 3, rate: 200, guests: 5, total: 749, tableAmt: 600, foodAmt: 142, gst: 7, status: "confirmed", food: [{ name: "Whole Wheat Momos", qty: 2, price: 149 }] },
+    { ...base, id: "b1", code: "RR-4821", name: "Rohan", phone: "9876500000", table: "Snooker · Table 1", resourceId: "snooker-1", date: t, startH: h.running, hours: 2, rate: 300, total: 749, tableAmt: 600, foodAmt: 142, gst: 7, status: "confirmed", food: [{ name: "Butter Paneer Bowl", qty: 1, price: 219 }, { name: "Cold Coffee", qty: 2, price: 119 }] },
+    { ...base, id: "b2", code: "RR-1097", name: "Aisha", phone: "9811100000", table: "Pool · Table 1", resourceId: "pool-1", date: t, startH: h.fresh, hours: 2, rate: 200, total: 400, tableAmt: 400, foodAmt: 0, gst: 0, status: "confirmed", food: [] },
+    { ...base, id: "b3", code: "RR-2201", name: "Vikram", phone: "9900000000", table: "Atmosphere · Lounge 1", resourceId: "lounge-1", date: t, startH: h.later, hours: 3, rate: 200, guests: 5, total: 749, tableAmt: 600, foodAmt: 142, gst: 7, status: "confirmed", food: [{ name: "Whole Wheat Momos", qty: 2, price: 149 }] },
     { ...base, id: "b4", code: "RR-8812", name: "Neha", phone: "", table: "PlayStation · Station 1", resourceId: "ps-1", date: d1, startH: 16, hours: 2, rate: 150, total: 449, tableAmt: 300, foodAmt: 142, gst: 7, status: "completed", food: [{ name: "Laphing", qty: 1, price: 139 }, { name: "Masala Chaach", qty: 1, price: 79 }] },
     { ...base, id: "b5", code: "RR-4410", name: "Arjun", phone: "", table: "Pool · Table 2", resourceId: "pool-2", date: d1, startH: 21, hours: 1, rate: 200, total: 200, tableAmt: 200, foodAmt: 0, gst: 0, status: "completed", food: [] },
     { ...base, id: "b6", code: "RR-3309", name: "Priya", phone: "", table: "Snooker · Table 1", resourceId: "snooker-1", date: d2, startH: 17, hours: 2, rate: 300, total: 918, tableAmt: 600, foodAmt: 303, gst: 15, status: "completed", food: [{ name: "Butter Chicken Bowl", qty: 1, price: 269 }, { name: "Mozzarella Cheese Sticks", qty: 1, price: 179 }] },
     { ...base, id: "b7", code: "RR-1190", name: "Kabir", phone: "", table: "Atmosphere · Lounge 2", resourceId: "lounge-2", date: d2, startH: 19, hours: 2, rate: 200, guests: 4, total: 400, tableAmt: 400, foodAmt: 0, gst: 0, status: "cancelled", food: [] },
     { ...base, id: "b8", code: "RR-7721", name: "Sara", phone: "", table: "PlayStation · Station 2", resourceId: "ps-2", date: d3, startH: 15, hours: 3, rate: 150, total: 569, tableAmt: 450, foodAmt: 113, gst: 6, status: "completed", food: [{ name: "Peach Iced Tea", qty: 2, price: 99 }] },
-    { ...base, id: "b9", code: "WLK-207", name: "Walk-in", phone: "", table: "Pool · Table 2", resourceId: "pool-2", date: t, startH: 12, hours: 2, rate: 200, total: 300, tableAmt: 300, foodAmt: 0, gst: 0, status: "completed", food: [] },
+    { ...base, id: "b10", code: "WLK-311", name: "Imran", phone: "9812200000", table: "PlayStation · Station 1", resourceId: "ps-1", date: t, startH: h.overdue, hours: 2, rate: 150, total: 300, tableAmt: 300, foodAmt: 0, gst: 0, status: "confirmed", food: [] },
+    { ...base, id: "b9", code: "WLK-207", name: "Walk-in", phone: "", table: "Pool · Table 2", resourceId: "pool-2", date: t, startH: 12, hours: 2, rate: 200, total: 300, tableAmt: 300, foodAmt: 0, gst: 0, status: "completed", paid: true, payMethod: "cash", settledAt: new Date(Date.now() - 95 * 60_000), food: [] },
+    { ...base, id: "b11", code: "WLK-118", name: "Deepak", phone: "9873400000", table: "Snooker · Table 2", resourceId: "snooker-2", date: t, startH: 13, hours: 1, rate: 300, total: 519, tableAmt: 300, foodAmt: 209, gst: 10, status: "completed", paid: true, payMethod: "upi", settledAt: new Date(Date.now() - 40 * 60_000), food: [{ name: "Butter Paneer Bowl", qty: 1, price: 209 }] },
   ] as Booking[];
 }
 

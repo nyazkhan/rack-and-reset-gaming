@@ -1,17 +1,12 @@
-import { useTheme } from "@/hooks/useTheme";
 import { KPI } from "@/components/ui";
 import type { KPIProps } from "@/components/ui/KPI";
 
-/** grid-6 · bento-4 · strip-scroll. Bento promotes the first tile to hero size. */
-export function KpiRow({ items }: { items: KPIProps[] }) {
-  const { theme } = useTheme();
-  const variant = theme.layout.adminKPI;
-  const shown = variant === "bento-4" ? items.slice(0, 4) : items;
-
+/** Responsive stat grid. Pass `tint` on an item for a soft coloured tile. */
+export function KpiRow({ items, cols = 4 }: { items: KPIProps[]; cols?: 3 | 4 | 6 }) {
   return (
-    <div className={`kpis--${variant}`}>
-      {shown.map((k, i) => (
-        <KPI key={k.label} {...k} large={variant === "bento-4" && i === 0} />
+    <div className={`kpis kpis--${cols}`}>
+      {items.map((k) => (
+        <KPI key={k.label} {...k} />
       ))}
     </div>
   );

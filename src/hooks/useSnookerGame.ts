@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTheme } from "./useTheme";
 
 const W = 600;
 const H = 320;
@@ -66,10 +65,10 @@ export function useSnookerGame(): SnookerGame {
   const balls = useRef<Ball[]>([]);
   const aim = useRef<{ x: number; y: number } | null>(null);
   const potRef = useRef(0);
-  const { theme } = useTheme();
-  const felt = theme.tokens.colors.felt ?? "#1E7A4E";
-  const feltDeep = theme.tokens.colors.feltDeep ?? "#114A2F";
-  const wood = theme.tokens.colors.wood ?? "#4A2E1B";
+  // Table finish is fixed: a real snooker cloth, not a themed surface.
+  const felt = "#1E7A4E";
+  const feltDeep = "#114A2F";
+  const wood = "#4A2E1B";
 
   const rack = useCallback(() => {
     const b: Ball[] = [

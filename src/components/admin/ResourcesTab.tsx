@@ -112,7 +112,7 @@ export function ResourcesTab({
       </div>
 
       <Card>
-        <h3 className="panel-title" style={{ fontSize: 17, marginBottom: 12 }}>
+        <h3 className="card__title" style={{ marginBottom: 16 }}>
           Tables &amp; stations
         </h3>
         {resources.length === 0 ? (
@@ -139,7 +139,7 @@ export function ResourcesTab({
       </Card>
 
       <Card>
-        <h3 className="panel-title" style={{ fontSize: 17, marginBottom: 12 }}>
+        <h3 className="card__title" style={{ marginBottom: 16 }}>
           Rate rules
         </h3>
         {rateRules.length === 0 ? (

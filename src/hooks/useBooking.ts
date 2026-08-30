@@ -1,142 +1,248 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CLOSE_H, LAST_START, OPEN_H } from "@/lib/constants";
-import { defaultBookDate, todayStr } from "@/lib/formatters";
-import { dayBookings } from "@/lib/bookings";
+import { defaultBookDate, shiftDate, todayStr } from "@/lib/formatters";
 import { tableCharge } from "@/lib/pricing";
-import { isLounge } from "@/lib/resources";
-import type { Booking, RateRule, Resource } from "@/types";
+import { useAvailability } from "./useAvailability";
+import type { SlotOption } from "./useAvailability";
+import type { RateRule, Resource, ResourceType } from "@/types";
 
-export interface BookingDraft {
-  resource: Resource | null;
+export type ActivityId = ResourceType;
+
+export interface DayOption {
   date: string;
-  startH: number | null;
-  hours: number;
-  guests: number;
+  label: string;
+  /** Distinct resources with at least one bookable start that day. */
+  free: number;
+  total: number;
 }
 
-export interface SlotOption {
-  h: number;
-  disabled: boolean;
-}
-
-export interface BookingState extends BookingDraft {
+export interface SlotGroup {
+  id: "afternoon" | "evening" | "late";
+  label: string;
+  hint?: string;
   slots: SlotOption[];
-  taken: Pick<Booking, "startH" | "hours">[];
-  loadingSlots: boolean;
-  charge: ReturnType<typeof tableCharge>;
-  /** Non-empty when the current selection cannot be booked. */
-  warning: string;
-  canBook: boolean;
-  setResource: (r: Resource) => void;
-  setDate: (d: string) => void;
-  setStartH: (h: number | null) => void;
-  setHours: (h: number) => void;
-  setGuests: (g: number) => void;
-  refreshSlots: () => Promise<void>;
 }
 
-const overlaps = (
-  startH: number,
-  hours: number,
-  taken: Pick<Booking, "startH" | "hours">[],
-): boolean => taken.some((b) => startH < b.startH + b.hours && b.startH < startH + hours);
+export interface BookingState {
+  activity: ActivityId;
+  date: string;
+  hours: number;
+  startH: number | null;
+  guests: number;
+  /** The resource that will be booked — auto-assigned unless overridden. */
+  resource: Resource | null;
+  /** True when the customer picked the table themselves. */
+  manualResource: boolean;
 
-export function useBooking(resources: Resource[], rateRules: RateRule[]): BookingState {
-  const [resource, setResourceState] = useState<Resource | null>(null);
-  const [date, setDate] = useState(defaultBookDate);
+  /** Resources of the current activity, in display order. */
+  pool: Resource[];
+  slots: SlotOption[];
+  groups: SlotGroup[];
+  days: DayOption[];
+  /** Resources free for the currently selected window. */
+  freeNow: Resource[];
+  loading: boolean;
+
+  charge: ReturnType<typeof tableCharge>;
+  canBook: boolean;
+
+  setActivity: (a: ActivityId) => void;
+  setDate: (d: string) => void;
+  setHours: (h: number) => void;
+  setStartH: (h: number | null) => void;
+  setGuests: (g: number) => void;
+  setResource: (r: Resource | null) => void;
+  refresh: () => Promise<void>;
+}
+
+const GROUPS: { id: SlotGroup["id"]; label: string; from: number; to: number; hint?: string }[] = [
+  { id: "afternoon", label: "Afternoon", from: 10, to: 16, hint: "Happy hours — 20% off weekdays" },
+  { id: "evening", label: "Evening", from: 16, to: 22 },
+  { id: "late", label: "Late", from: 22, to: 26, hint: "Last start 1:00 am" },
+];
+
+const ORDER: ActivityId[] = ["snooker", "pool", "console", "lounge"];
+
+const dayLabel = (iso: string): string => {
+  if (iso === todayStr()) return "Today";
+  if (iso === shiftDate(todayStr(), 1)) return "Tomorrow";
+  return new Date(iso + "T12:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric" });
+};
+
+export interface UseBookingOptions {
+  /** Lock the widget to one activity — used by the activity pages. */
+  activity?: ActivityId;
+  /** How many days the picker offers. */
+  days?: number;
+}
+
+/**
+ * Booking state, asked in the order that keeps it valid: activity, day,
+ * duration, then time. Because duration is known before the slot list is
+ * built, every enabled slot is genuinely bookable — there is no post-hoc
+ * warning to render.
+ */
+export function useBooking(
+  resources: Resource[],
+  rateRules: RateRule[],
+  options: UseBookingOptions = {},
+): BookingState {
+  const { activity: locked, days: dayCount = 7 } = options;
+
+  const [activity, setActivityState] = useState<ActivityId>(locked ?? "pool");
+  const [date, setDateState] = useState(defaultBookDate);
+  const [hours, setHoursState] = useState(2);
   const [startH, setStartH] = useState<number | null>(null);
-  const [hours, setHoursState] = useState(1);
   const [guests, setGuests] = useState(4);
-  const [taken, setTaken] = useState<Pick<Booking, "startH" | "hours">[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [manual, setManual] = useState<Resource | null>(null);
 
-  // Default to the first active resource once they load.
-  useEffect(() => {
-    if (!resource && resources.length) setResourceState(resources[0]!);
-  }, [resources, resource]);
-
-  const refreshSlots = useCallback(async () => {
-    if (!resource) return;
-    setLoadingSlots(true);
-    const list = await dayBookings(resource.name, date);
-    setTaken(list);
-    setLoadingSlots(false);
-  }, [resource, date]);
+  const availability = useAvailability(date);
 
   useEffect(() => {
-    void refreshSlots();
-  }, [refreshSlots]);
+    if (locked) setActivityState(locked);
+  }, [locked]);
 
-  const slots = useMemo<SlotOption[]>(() => {
-    const now = new Date();
-    const isToday = date === todayStr();
-    const nowH = now.getHours() + now.getMinutes() / 60;
-    const out: SlotOption[] = [];
-    for (let h = OPEN_H; h <= LAST_START; h++) {
-      const past = isToday && h <= nowH - 1;
-      const busy = taken.some((b) => h >= b.startH && h < b.startH + b.hours);
-      out.push({ h, disabled: past || busy });
-    }
-    return out;
-  }, [date, taken]);
+  // Resources of the chosen activity. Falls back to whatever exists so an
+  // empty type never renders a dead widget.
+  const pool = useMemo(() => {
+    const mine = resources.filter((r) => r.type === activity);
+    if (mine.length) return mine;
+    const firstPresent = ORDER.find((a) => resources.some((r) => r.type === a));
+    return firstPresent ? resources.filter((r) => r.type === firstPresent) : [];
+  }, [resources, activity]);
 
-  // Drop a selection that a refresh has just invalidated.
+  // Default the activity to the cheapest type actually on offer, not resources[0].
+  useEffect(() => {
+    if (locked || !resources.length) return;
+    setActivityState((current) => {
+      if (resources.some((r) => r.type === current)) return current;
+      const cheapest = [...resources].sort((a, b) => a.rate - b.rate)[0];
+      return cheapest?.type ?? current;
+    });
+  }, [resources, locked]);
+
+  const clampHours = useCallback(
+    (h: number, list: Resource[]) => {
+      const min = Math.min(...list.map((r) => r.minHours || 1), 1);
+      const max = Math.max(...list.map((r) => r.maxHours || 4), 1);
+      return Math.min(Math.max(h, min || 1), max || 4);
+    },
+    [],
+  );
+
+  const slots = useMemo(
+    () => availability.slots(pool, hours),
+    [availability, pool, hours],
+  );
+
+  // Drop a selection that the current activity/day/duration no longer allows.
   useEffect(() => {
     if (startH === null) return;
-    if (slots.find((s) => s.h === startH)?.disabled) setStartH(null);
+    const s = slots.find((x) => x.h === startH);
+    if (!s || s.blocked) setStartH(null);
   }, [slots, startH]);
 
-  const setResource = useCallback((r: Resource) => {
-    setResourceState(r);
-    setStartH(null);
-    setHoursState((h) => Math.min(Math.max(h, r.minHours || 1), r.maxHours || 4));
-    if (isLounge(r)) setGuests((g) => Math.min(Math.max(g, r.minGuests ?? 2), r.maxGuests ?? 8));
-  }, []);
+  const freeNow = useMemo(() => {
+    if (startH === null) return [];
+    return slots.find((s) => s.h === startH)?.free ?? [];
+  }, [slots, startH]);
 
-  const setHours = useCallback(
-    (h: number) => {
-      const min = resource?.minHours || 1;
-      const max = resource?.maxHours || 4;
-      setHoursState(Math.min(Math.max(h, min), max));
-    },
-    [resource],
+  // A manual pick survives only while that table is still free for the window.
+  const resource = useMemo(() => {
+    if (startH === null) return null;
+    if (manual && freeNow.some((r) => r.id === manual.id)) return manual;
+    return freeNow[0] ?? null;
+  }, [manual, freeNow, startH]);
+
+  useEffect(() => {
+    if (manual && startH !== null && !freeNow.some((r) => r.id === manual.id)) setManual(null);
+  }, [manual, freeNow, startH]);
+
+  const groups = useMemo<SlotGroup[]>(
+    () =>
+      GROUPS.map((g) => ({
+        id: g.id,
+        label: g.label,
+        hint: g.hint,
+        slots: slots.filter((s) => s.h >= g.from && s.h < g.to),
+      })).filter((g) => g.slots.length > 0),
+    [slots],
+  );
+
+  const days = useMemo<DayOption[]>(() => {
+    const today = todayStr();
+    // Only the selected day has real counts loaded; others show capacity so the
+    // strip never lies about availability it has not fetched.
+    return Array.from({ length: dayCount }, (_, i) => {
+      const d = shiftDate(today, i);
+      return {
+        date: d,
+        label: dayLabel(d),
+        free: d === date ? availability.openCount(pool, hours) : pool.length,
+        total: pool.length,
+      };
+    });
+  }, [dayCount, date, availability, pool, hours]);
+
+  // Before a time is picked there is no assigned table, so price the
+  // projection off the cheapest one in the pool — otherwise the summary shows
+  // a line item with a zero total.
+  const priceAgainst = useMemo(
+    () => resource ?? [...pool].sort((a, b) => a.rate - b.rate)[0] ?? null,
+    [resource, pool],
   );
 
   const charge = useMemo(
-    () => tableCharge(date, startH, hours, resource, rateRules),
-    [date, startH, hours, resource, rateRules],
+    () => tableCharge(date, startH, hours, priceAgainst, rateRules),
+    [date, startH, hours, priceAgainst, rateRules],
   );
 
-  const warning = useMemo(() => {
-    if (startH === null) return "";
-    if (startH + hours > CLOSE_H) {
-      return "We close at 2 am — latest finish is 2:00 am. Start earlier or shorten the duration.";
-    }
-    if (overlaps(startH, hours, taken)) {
-      return "That duration runs into another booking — shorten it or pick a different start time.";
-    }
-    return "";
-  }, [startH, hours, taken]);
+  const setActivity = useCallback(
+    (a: ActivityId) => {
+      setActivityState(a);
+      setManual(null);
+      const list = resources.filter((r) => r.type === a);
+      if (list.length) setHoursState((h) => clampHours(h, list));
+      if (a === "lounge") {
+        const min = Math.min(...list.map((r) => r.minGuests ?? 2));
+        const max = Math.max(...list.map((r) => r.maxGuests ?? 8));
+        setGuests((g) => Math.min(Math.max(g, min), max));
+      }
+    },
+    [resources, clampHours],
+  );
+
+  // The manual pick is deliberately kept across a date change — the effect
+  // above drops it only if that exact table is busy on the new day, so someone
+  // comparing Saturday with Sunday does not silently lose the table they chose.
+  const setDate = useCallback((d: string) => setDateState(d), []);
+
+  const setHours = useCallback(
+    (h: number) => setHoursState(clampHours(h, pool)),
+    [clampHours, pool],
+  );
 
   return {
-    resource,
+    activity,
     date,
-    startH,
     hours,
+    startH,
     guests,
+    resource,
+    manualResource: !!manual,
+    pool,
     slots,
-    taken,
-    loadingSlots,
+    groups,
+    days,
+    freeNow,
+    loading: availability.loading,
     charge,
-    warning,
-    canBook: startH !== null && !warning && !!resource,
-    setResource,
+    canBook: startH !== null && !!resource,
+    setActivity,
     setDate,
-    setStartH,
     setHours,
+    setStartH,
     setGuests,
-    refreshSlots,
+    setResource: setManual,
+    refresh: availability.reload,
   };
 }
-
-export { overlaps };

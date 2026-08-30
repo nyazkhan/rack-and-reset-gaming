@@ -45,7 +45,7 @@ No schema change. Collections used exactly as before: `bookings`, `slots`, `orde
 One **new document**, `settings/public`, holding branding every visitor may read:
 
 ```json
-{ "defaultTheme": "classic", "brandName": "Rack & Reset Gaming" }
+{ "brandName": "Rack & Reset Gaming" }
 ```
 
 `firestore.indexes.json` and `functions/` are unchanged. `firestore.rules` gained exactly one
@@ -58,12 +58,10 @@ match /settings/public {
 }
 ```
 
-**Why this and not `settings/ops.defaultTheme` as the spec named.** `settings/ops` is
-`allow read: if isStaff()`, so a signed-out visitor could never read it — the venue-wide default
-theme would silently never apply to the public site, which is the one place it matters most.
-Widening `settings/ops` would also expose the MSG91 template IDs and Razorpay config to anyone.
-A separate public document is the least-privilege fix. `settings/ops` is otherwise untouched and
-still drives the Cloud Functions.
+**Why a separate document.** `settings/ops` is `allow read: if isStaff()`, so signed-out
+visitors could never read it, and widening it would expose the MSG91 template IDs and Razorpay
+config to anyone. A separate public document is the least-privilege fix. `settings/ops` is
+otherwise untouched and still drives the Cloud Functions.
 
 ## Behaviour changes worth knowing
 

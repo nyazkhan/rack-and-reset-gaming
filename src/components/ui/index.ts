@@ -11,4 +11,3 @@ export { Field, TextField, SelectField } from "./Field";
 export { ToastProvider, useToast } from "./Toast";
 export { DataTable } from "./DataTable";
 export type { Column } from "./DataTable";
-export { ThemeSwitcher } from "./ThemeSwitcher";

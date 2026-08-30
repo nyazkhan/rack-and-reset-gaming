@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon-192.png", "icon-512.png", "robots.txt", "sitemap.xml"],
+      includeAssets: ["favicon.svg", "favicon-32.png", "apple-touch-icon.png", "robots.txt", "sitemap.xml"],
       manifest: {
         name: "Rack & Reset Gaming",
         short_name: "Rack & Reset",
@@ -22,8 +22,8 @@ export default defineConfig({
         start_url: "/",
         scope: "/",
         display: "standalone",
-        background_color: "#0B100D",
-        theme_color: "#0B100D",
+        background_color: "#0C271E",
+        theme_color: "#0C271E",
         lang: "en-IN",
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },

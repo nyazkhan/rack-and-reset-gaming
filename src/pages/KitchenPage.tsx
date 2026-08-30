@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
-import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrders, OPEN_STATUSES } from "@/hooks/useOrders";
 import { Button, Chip, useToast } from "@/components/ui";
@@ -9,7 +8,7 @@ import { TicketCard } from "@/components/kitchen/TicketCard";
 import { TicketColumn } from "@/components/kitchen/TicketColumn";
 import { setOrderStatus } from "@/lib/orders";
 import { beep } from "@/lib/ticketAlert";
-import { canSeeAdmin } from "@/lib/roles";
+import { canSeeAdmin, canSeeCounter } from "@/lib/roles";
 import { minutesSince, toDate } from "@/lib/formatters";
 import { db, isDemo } from "@/services/firebase";
 import { demoMenu } from "@/lib/demoData";
@@ -52,7 +51,6 @@ function useMenuDocs(): MenuDoc[] {
 }
 
 export function KitchenPage() {
-  const { theme } = useTheme();
   const { role } = useAuth();
   const { toast, error: toastError } = useToast();
   const { orders, error, newTicketCount } = useOrders();
@@ -137,33 +135,11 @@ export function KitchenPage() {
     [toast, toastError],
   );
 
-  const board = theme.layout.kitchenBoard;
-
-  const columns =
-    board === "single-queue"
-      ? [
-          {
-            title: "Priority queue · longest wait first",
-            empty: "Nothing on the pass",
-            list: [...open].sort(byAge),
-            inline: true,
-          },
-        ]
-      : board === "2-column-wide"
-        ? [
-            {
-              title: "New + cooking",
-              empty: "Waiting for tickets…",
-              list: [...by("placed"), ...by("preparing")].sort(byAge),
-              inline: false,
-            },
-            { title: "Ready to run", empty: "Nothing to run", list: by("ready"), inline: false },
-          ]
-        : [
-            { title: "New", empty: "Waiting for tickets…", list: by("placed"), inline: false },
-            { title: "Preparing", empty: "Nothing cooking", list: by("preparing"), inline: false },
-            { title: "Ready", empty: "Nothing to run", list: by("ready"), inline: false },
-          ];
+  const columns = [
+    { title: "New", empty: "Waiting for tickets…", list: by("placed"), tone: "info" },
+    { title: "Preparing", empty: "Nothing cooking", list: by("preparing"), tone: "warning" },
+    { title: "Ready to run", empty: "Nothing to run", list: by("ready"), tone: "success" },
+  ];
 
   return (
     <div className={`kot${flash ? " is-flash" : ""}`}>
@@ -187,7 +163,7 @@ export function KitchenPage() {
             <b>{served.length}</b> done
           </span>
           <span>
-            <b>{itemsOut}</b> items out
+            <b>{itemsOut}</b> item{itemsOut === 1 ? "" : "s"} out
           </span>
         </div>
 
@@ -195,6 +171,13 @@ export function KitchenPage() {
           <Chip size="sm" active={sound} onClick={() => setSound((v) => !v)}>
             {sound ? "🔔 Sound on" : "🔕 Muted"}
           </Chip>
+          {canSeeCounter(role) && (
+            <Link to="/floor">
+              <Button size="sm" variant="ghost">
+                Counter
+              </Button>
+            </Link>
+          )}
           {canSeeAdmin(role) && (
             <Link to="/admin">
               <Button size="sm" variant="ghost">
@@ -211,7 +194,7 @@ export function KitchenPage() {
         </p>
       )}
 
-      <div className={`kot__board kot__board--${board}`}>
+      <div className="kot__board">
         {columns.map((c) => (
           <TicketColumn key={c.title} title={c.title} count={c.list.length} empty={c.empty}>
             {c.list.map((o) => (
@@ -219,7 +202,6 @@ export function KitchenPage() {
                 key={o.id}
                 order={o}
                 station={station}
-                inline={c.inline}
                 onAdvance={(order, next) => void advance(order, next)}
               />
             ))}

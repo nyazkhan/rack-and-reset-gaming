@@ -1,0 +1,670 @@
+[
+  {
+    "path": "/",
+    "title": "Rack & Reset Gaming Faridabad | Snooker, Pool, PlayStation & Bowlman — Sector 86",
+    "description": "Rack & Reset Gaming in Sector 86, Faridabad — book snooker & pool tables, PlayStation consoles, and Bowlman kitchen food. Open daily 10 AM–2 AM. Call +91 78383 29347.",
+    "h1": "Rack & Reset Gaming — snooker, pool and PlayStation in Sector 86, Faridabad",
+    "priority": "1.0",
+    "changefreq": "weekly",
+    "url": "https://www.rackresetgaming.com/"
+  },
+  {
+    "path": "/book",
+    "title": "Book a table — snooker, pool, PlayStation or lounge | Rack & Reset Gaming",
+    "description": "Book snooker, pool, a PlayStation 5 station or a lounge table at Rack & Reset Gaming, Sector 86, Faridabad. Live availability, from ₹150 per hour, open 10 am – 2 am daily.",
+    "h1": "Book a table at Rack & Reset Gaming",
+    "schema": {
+      "@context": "https://schema.org",
+      "@type": "ReserveAction",
+      "name": "Book a table at Rack & Reset Gaming",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://www.rackresetgaming.com/book",
+        "actionPlatform": [
+          "https://schema.org/DesktopWebPlatform",
+          "https://schema.org/MobileWebPlatform"
+        ]
+      }
+    },
+    "priority": "0.9",
+    "changefreq": "daily",
+    "url": "https://www.rackresetgaming.com/book"
+  },
+  {
+    "path": "/food",
+    "title": "Bowlman kitchen menu — Sector 86, Faridabad | Rack & Reset Gaming",
+    "description": "The full Bowlman kitchen menu at Rack & Reset Gaming, Sector 86, Faridabad. Momos, bowls, appetizers and fresh drinks, cooked to order and brought to your table. Open 10 am – 2 am.",
+    "h1": "Bowlman kitchen menu",
+    "schema": {
+      "@context": "https://schema.org",
+      "@type": "Menu",
+      "name": "Bowlman kitchen",
+      "inLanguage": "en-IN",
+      "hasMenuSection": [
+        {
+          "@type": "MenuSection",
+          "name": "Appetizers",
+          "hasMenuItem": [
+            {
+              "@type": "MenuItem",
+              "name": "Whole Wheat Momos",
+              "offers": {
+                "@type": "Offer",
+                "price": 149,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Laphing",
+              "offers": {
+                "@type": "Offer",
+                "price": 139,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Cigar Rolls",
+              "offers": {
+                "@type": "Offer",
+                "price": 149,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Mozzarella Cheese Sticks",
+              "offers": {
+                "@type": "Offer",
+                "price": 159,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Empanadas",
+              "offers": {
+                "@type": "Offer",
+                "price": 149,
+                "priceCurrency": "INR"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "MenuSection",
+          "name": "Indian",
+          "hasMenuItem": [
+            {
+              "@type": "MenuItem",
+              "name": "Dal Makhni Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 199,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Kadhi Pakoda Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 199,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Butter Paneer Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 219,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Egg Curry Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 219,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Chicken Curry Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 249,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Butter Chicken Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 269,
+                "priceCurrency": "INR"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "MenuSection",
+          "name": "Mexican",
+          "hasMenuItem": [
+            {
+              "@type": "MenuItem",
+              "name": "Fajita Paneer Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 219,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Chipotle Paneer Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 229,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Fajita Chicken Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 249,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Chipotle Chicken Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 269,
+                "priceCurrency": "INR"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "MenuSection",
+          "name": "Asian",
+          "hasMenuItem": [
+            {
+              "@type": "MenuItem",
+              "name": "Paneer Hot Garlic Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 219,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Veg Manchurian Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 199,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Chilli Paneer Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 219,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Chicken Hot Garlic Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 249,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Chilli Chicken Bowl",
+              "offers": {
+                "@type": "Offer",
+                "price": 249,
+                "priceCurrency": "INR"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "MenuSection",
+          "name": "Desserts",
+          "hasMenuItem": [
+            {
+              "@type": "MenuItem",
+              "name": "Tiramisu",
+              "offers": {
+                "@type": "Offer",
+                "price": 149,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Rabri",
+              "offers": {
+                "@type": "Offer",
+                "price": 139,
+                "priceCurrency": "INR"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "MenuSection",
+          "name": "Beverages",
+          "hasMenuItem": [
+            {
+              "@type": "MenuItem",
+              "name": "Fresh Orange Juice",
+              "offers": {
+                "@type": "Offer",
+                "price": 119,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Fresh Watermelon Juice",
+              "offers": {
+                "@type": "Offer",
+                "price": 119,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Peach Iced Tea",
+              "offers": {
+                "@type": "Offer",
+                "price": 99,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Sweet Lassi",
+              "offers": {
+                "@type": "Offer",
+                "price": 99,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Masala Chaach",
+              "offers": {
+                "@type": "Offer",
+                "price": 79,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "MenuItem",
+              "name": "Cold Coffee",
+              "offers": {
+                "@type": "Offer",
+                "price": 119,
+                "priceCurrency": "INR"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "priority": "0.8",
+    "changefreq": "weekly",
+    "url": "https://www.rackresetgaming.com/food"
+  },
+  {
+    "path": "/snooker",
+    "title": "Snooker in Sector 86, Faridabad — book by the hour from ₹300 | Rack & Reset Gaming",
+    "description": "Book a full-size 12 ft snooker table in Sector 86, Faridabad. Tournament cloth, full rest set, table service from the Bowlman kitchen. Open 10 am – 2 am daily.",
+    "h1": "Snooker at Rack & Reset Gaming, Sector 86 Faridabad",
+    "schema": [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Snooker at Rack & Reset Gaming",
+        "serviceType": "Snooker",
+        "areaServed": {
+          "@type": "City",
+          "name": "Faridabad"
+        },
+        "provider": {
+          "@type": "EntertainmentBusiness",
+          "name": "Rack & Reset Gaming",
+          "telephone": "+917838329347",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Shop No 2, First Floor, Sai Dham Marg, Tigaon Road, Sector 86",
+            "addressLocality": "Faridabad",
+            "addressRegion": "Haryana",
+            "postalCode": "121007",
+            "addressCountry": "IN"
+          }
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": 300,
+          "priceCurrency": "INR",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": 300,
+            "priceCurrency": "INR",
+            "unitCode": "HUR"
+          }
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do you rent cues?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — house cues are included in the hourly rate. Ask at the counter if you want a heavier or lighter one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I bring my own cue?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Of course. There's a rack by the table for cases."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a minimum booking?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "One hour, in whole hours up to four. Longer sessions are fine — just book two slots or ask staff."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you teach beginners?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Coaching is available on request. Call ahead and we'll make sure someone is free."
+            }
+          }
+        ]
+      }
+    ],
+    "priority": "0.9",
+    "changefreq": "weekly",
+    "url": "https://www.rackresetgaming.com/snooker"
+  },
+  {
+    "path": "/pool",
+    "title": "Pool tables in Sector 86, Faridabad — book by the hour from ₹200 | Rack & Reset Gaming",
+    "description": "Two 8 ft pool tables with Aramith sets in Sector 86, Faridabad. Book by the hour from ₹200, open 10 am – 2 am daily. Food and drinks brought to your table.",
+    "h1": "Pool at Rack & Reset Gaming, Sector 86 Faridabad",
+    "schema": [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Pool at Rack & Reset Gaming",
+        "serviceType": "Pool",
+        "areaServed": {
+          "@type": "City",
+          "name": "Faridabad"
+        },
+        "provider": {
+          "@type": "EntertainmentBusiness",
+          "name": "Rack & Reset Gaming",
+          "telephone": "+917838329347",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Shop No 2, First Floor, Sai Dham Marg, Tigaon Road, Sector 86",
+            "addressLocality": "Faridabad",
+            "addressRegion": "Haryana",
+            "postalCode": "121007",
+            "addressCountry": "IN"
+          }
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": 200,
+          "priceCurrency": "INR",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": 200,
+            "priceCurrency": "INR",
+            "unitCode": "HUR"
+          }
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I book both tables together?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Book one, then book the second for the same slot — availability updates as you go."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many people can play?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There's no limit on spectators. Four playing doubles is the comfortable maximum per table."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it cheaper off-peak?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Weekday afternoons between noon and 4 pm are 20% off. The discount is applied automatically."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you have a snooker table too?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "One full-size 12 ft table — see the snooker page."
+            }
+          }
+        ]
+      }
+    ],
+    "priority": "0.9",
+    "changefreq": "weekly",
+    "url": "https://www.rackresetgaming.com/pool"
+  },
+  {
+    "path": "/playstation",
+    "title": "PlayStation 5 gaming cafe in Sector 86, Faridabad — ₹150 per hour | Rack & Reset Gaming",
+    "description": "Book a PlayStation 5 station in Sector 86, Faridabad. DualSense controllers, FIFA and Tekken, ₹150 per hour. Open 10 am – 2 am with food and drinks to your seat.",
+    "h1": "PlayStation 5 at Rack & Reset Gaming, Sector 86 Faridabad",
+    "schema": [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "PlayStation 5 at Rack & Reset Gaming",
+        "serviceType": "PlayStation 5",
+        "areaServed": {
+          "@type": "City",
+          "name": "Faridabad"
+        },
+        "provider": {
+          "@type": "EntertainmentBusiness",
+          "name": "Rack & Reset Gaming",
+          "telephone": "+917838329347",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Shop No 2, First Floor, Sai Dham Marg, Tigaon Road, Sector 86",
+            "addressLocality": "Faridabad",
+            "addressRegion": "Haryana",
+            "postalCode": "121007",
+            "addressCountry": "IN"
+          }
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": 150,
+          "priceCurrency": "INR",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": 150,
+            "priceCurrency": "INR",
+            "unitCode": "HUR"
+          }
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which games do you have?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "FIFA and Tekken are always on. The rest of the library rotates — call ahead if you want something specific."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can two people play on one station?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both controllers come with the station at no extra cost."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I bring my own game?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bring the disc and we'll load it, as long as it's age-appropriate for a shared room."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a time limit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "One to four hours per booking. Extend at the counter if the station is still free."
+            }
+          }
+        ]
+      }
+    ],
+    "priority": "0.9",
+    "changefreq": "weekly",
+    "url": "https://www.rackresetgaming.com/playstation"
+  },
+  {
+    "path": "/lounge",
+    "title": "Lounge & group table booking in Sector 86, Faridabad — ₹200 per hour | Rack & Reset Gaming",
+    "description": "Book a group table at Rack & Reset Gaming, Sector 86, Faridabad. Flat ₹200 per hour for 2–8 people, free Wi-Fi, full Bowlman kitchen menu. Open 10 am – 2 am.",
+    "h1": "Atmosphere lounge at Rack & Reset Gaming, Sector 86 Faridabad",
+    "schema": [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Atmosphere lounge at Rack & Reset Gaming",
+        "serviceType": "Atmosphere lounge",
+        "areaServed": {
+          "@type": "City",
+          "name": "Faridabad"
+        },
+        "provider": {
+          "@type": "EntertainmentBusiness",
+          "name": "Rack & Reset Gaming",
+          "telephone": "+917838329347",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Shop No 2, First Floor, Sai Dham Marg, Tigaon Road, Sector 86",
+            "addressLocality": "Faridabad",
+            "addressRegion": "Haryana",
+            "postalCode": "121007",
+            "addressCountry": "IN"
+          }
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": 200,
+          "priceCurrency": "INR",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": 200,
+            "priceCurrency": "INR",
+            "unitCode": "HUR"
+          }
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is it charged per person?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No — it's a flat hourly rate for the table, however many of you sit down."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can we book both lounges together?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, for larger groups. Book one after the other, or call and we'll set it up."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a minimum spend on food?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "None. Book the table, order what you want."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can we play while we're here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Add a pool table or a PlayStation station to the same visit — book it separately for the hours you want."
+            }
+          }
+        ]
+      }
+    ],
+    "priority": "0.9",
+    "changefreq": "weekly",
+    "url": "https://www.rackresetgaming.com/lounge"
+  }
+]

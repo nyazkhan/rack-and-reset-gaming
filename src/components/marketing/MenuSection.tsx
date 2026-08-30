@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useTheme } from "@/hooks/useTheme";
 import { Chip, EmptyState, Skeleton } from "@/components/ui";
 import { MENU_CATEGORIES } from "@/lib/constants";
 import { inr } from "@/lib/formatters";
@@ -93,7 +92,6 @@ export function MenuSection({
   loading: boolean;
   cart: CartApi;
 }) {
-  const { theme } = useTheme();
   const [cat, setCat] = useState<string>("all");
 
   const shown = useMemo(
@@ -109,12 +107,14 @@ export function MenuSection({
   return (
     <section className="sec" id="menu">
       <div className="wrap">
-        <p className="eyebrow">Bowlman kitchen</p>
-        <h2 className="h-sec">Order to your table while you play</h2>
-        <p className="sub" style={{ marginBottom: 18 }}>
-          Everything is cooked to order. Add to your cart now and it goes to the kitchen with
-          your booking, or order mid-game from your table.
-        </p>
+        <div className="sec__head">
+          <span className="eyebrow">Bowlman kitchen</span>
+          <h2 className="h-sec">Order to your table while you play</h2>
+          <p className="sub">
+            Everything is cooked to order. Add to your cart now and it goes to the kitchen with
+            your booking, or order mid-game from your table.
+          </p>
+        </div>
 
         <div className="cats" role="tablist" aria-label="Menu categories">
           <Chip active={cat === "all"} onClick={() => setCat("all")}>
@@ -128,7 +128,7 @@ export function MenuSection({
         </div>
 
         {loading ? (
-          <div className="menu--grid-cards">
+          <div className="menu">
             {Array.from({ length: 6 }, (_, i) => (
               <Skeleton key={i} h={112} r={16} />
             ))}
@@ -136,7 +136,7 @@ export function MenuSection({
         ) : shown.length === 0 ? (
           <EmptyState message="Nothing in this category right now." />
         ) : (
-          <div className={`menu--${theme.layout.menu}`}>
+          <div className="menu">
             {shown.map((it) => (
               <MenuCard key={`${it.n}-${it.c}`} item={it} cart={cart} />
             ))}

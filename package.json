@@ -3,13 +3,15 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "Rack & Reset Gaming — venue booking, ordering and operations",
+  "description": "Rack & Reset Gaming \u2014 venue booking, ordering and operations",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev:demo": "VITE_DEMO=1 vite --port 5175",
+    "build": "npm run seo && tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "deploy": "npm run build && firebase deploy --only hosting --project tedberry-1"
+    "deploy": "npm run build && firebase deploy --only hosting --project tedberry-1",
+    "seo": "node scripts/gen-seo-routes.mjs"
   },
   "dependencies": {
     "firebase": "^10.13.2",

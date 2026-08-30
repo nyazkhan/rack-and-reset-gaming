@@ -1,5 +1,23 @@
 import type { RateRule, Resource } from "@/types";
 
+/**
+ * Canonical public origin. Single source of truth — the SEO generator parses
+ * this file for it, so canonicals, OG tags, the sitemap, robots.txt and the
+ * JSON-LD schema cannot drift apart. No trailing slash.
+ */
+export const SITE_ORIGIN = "https://www.rackresetgaming.com";
+
+/**
+ * Phone + OTP sign-in.
+ *
+ * Off because Firebase's SMS Region Policy does not currently allow India, so
+ * every +91 number is refused with `OPERATION_NOT_ALLOWED`. The whole flow —
+ * provider wiring, OTP entry, resend timer, name capture — is built and stays
+ * type-checked behind this flag. Allow India under
+ * Authentication → Settings → SMS Region Policy, then flip this to `true`.
+ */
+export const PHONE_SIGN_IN_ENABLED = false;
+
 /** Founder allowlist — always resolves to admin regardless of roles/{uid}. */
 export const ADMIN_EMAILS = ["khannyaz1705@gmail.com", "1994chauhan7@gmail.com"];
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Button, Modal, SelectField, TextField } from "@/components/ui";
+import { Button, Modal, TextField } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
-import { dateLabel, fmtH, inr, phoneOk } from "@/lib/formatters";
-import { isLounge } from "@/lib/resources";
+import { dateLabel, fmtH, inr } from "@/lib/formatters";
+import { digitsOnly, formatMobile, isValidMobile } from "@/lib/phone";
 import type { BookingState } from "@/hooks/useBooking";
 import type { PayMethod } from "@/types";
 
@@ -29,24 +29,30 @@ export function ConfirmBookingModal({
   busy: boolean;
   onConfirm: (p: ConfirmPayload) => void;
 }) {
-  const { user } = useAuth();
+  const { user, phone: verifiedPhone } = useAuth();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [payMethod, setPayMethod] = useState<PayMethod>("venue");
+  const payMethod: PayMethod = "venue";
   const [localError, setLocalError] = useState("");
 
+  // Everything we already know is prefilled; a verified number is not editable.
   useEffect(() => {
-    if (open) setName(user?.displayName || "");
-  }, [open, user]);
+    if (!open) return;
+    setName(user?.displayName || "");
+    if (verifiedPhone) setPhone(digitsOnly(verifiedPhone));
+  }, [open, user, verifiedPhone]);
 
   const submit = () => {
-    const trimmed = phone.replace(/\s+/g, "");
-    if (!name.trim() || !phoneOk(trimmed)) {
-      setLocalError("Add your name and a valid 10-digit mobile number.");
+    if (!name.trim()) {
+      setLocalError("Add your name so staff know who booked.");
+      return;
+    }
+    if (!isValidMobile(phone)) {
+      setLocalError("Enter a valid 10-digit mobile number.");
       return;
     }
     setLocalError("");
-    onConfirm({ name: name.trim(), phone: trimmed, payMethod });
+    onConfirm({ name: name.trim(), phone: digitsOnly(phone), payMethod });
   };
 
   const when =
@@ -58,7 +64,7 @@ export function ConfirmBookingModal({
     <Modal open={open} onClose={onClose} title="Confirm your booking">
       <p className="sub" style={{ fontSize: 13.5, marginBottom: 16 }}>
         {bk.resource?.name}
-        {isLounge(bk.resource) ? ` · ${bk.guests} guests` : ""} — {when} · Total {inr(total)}
+        {bk.activity === "lounge" ? ` · ${bk.guests} guests` : ""} — {when} · Total {inr(total)}
       </p>
 
       <form
@@ -73,21 +79,26 @@ export function ConfirmBookingModal({
           label="Mobile"
           type="tel"
           inputMode="numeric"
-          placeholder="10-digit number"
-          value={phone}
-          autoComplete="tel"
-          onChange={(e) => setPhone(e.target.value)}
+          placeholder="98765 43210"
+          value={formatMobile(phone)}
+          autoComplete="tel-national"
+          readOnly={!!verifiedPhone}
+          onChange={(e) => setPhone(digitsOnly(e.target.value))}
           error={localError || error}
-          hint="We send booking updates on WhatsApp."
+          hint={
+            verifiedPhone
+              ? "Verified when you signed in. Booking updates go here on WhatsApp."
+              : "We send booking updates on WhatsApp."
+          }
         />
-        <SelectField
-          label="Payment"
-          value={payMethod}
-          onChange={(e) => setPayMethod(e.target.value as PayMethod)}
-        >
-          <option value="venue">Pay at the venue</option>
-          <option value="online">Already paid online</option>
-        </SelectField>
+        {/*
+          Payment is at the counter, full stop. There is no gateway wired up
+          yet, so letting a guest declare themselves "already paid online"
+          would mark unpaid bookings as revenue in the day report.
+        */}
+        <p className="field__hint" style={{ margin: "2px 0 0" }}>
+          Pay at the counter when you arrive. No card needed to hold the table.
+        </p>
         <Button type="submit" block disabled={busy}>
           {busy ? "Booking…" : `Confirm · ${inr(total)}`}
         </Button>

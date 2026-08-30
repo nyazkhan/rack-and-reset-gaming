@@ -137,12 +137,12 @@ export function OpsTab({ bookings }: { bookings: Booking[] }) {
       />
 
       <Card>
-        <div className="panel-head">
+        <div className="card__head">
           <div>
-            <h3 className="panel-title" style={{ fontSize: 17 }}>
+            <h3 className="card__title">
               Expenses
             </h3>
-            <p className="panel-sub">Logged against today unless edited in Firestore</p>
+            <p className="card__sub">Logged against today unless edited in Firestore</p>
           </div>
         </div>
 
@@ -202,9 +202,9 @@ export function OpsTab({ bookings }: { bookings: Booking[] }) {
       </Card>
 
       <Card>
-        <div className="panel-head">
+        <div className="card__head">
           <div>
-            <h3 className="panel-title" style={{ fontSize: 17 }}>
+            <h3 className="card__title">
               Shifts today
             </h3>
           </div>

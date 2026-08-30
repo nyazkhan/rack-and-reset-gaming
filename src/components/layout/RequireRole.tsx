@@ -8,13 +8,15 @@ interface Props {
   /** Predicate over the signed-in user's role. */
   allow: (role: Role) => boolean;
   label: string;
+  /** Shown on the sign-in gate. Defaults to the staff wording. */
+  prompt?: string;
   children: ReactNode;
   /** Rendered instead of the sign-in card when signed out. */
   signInSlot?: ReactNode;
 }
 
 /** Route guard. Shows a sign-in prompt when signed out, a denial when wrong role. */
-export function RequireRole({ allow, label, children, signInSlot }: Props) {
+export function RequireRole({ allow, label, prompt, children, signInSlot }: Props) {
   const { user, role, loading, demo } = useAuth();
 
   if (loading) {
@@ -34,7 +36,7 @@ export function RequireRole({ allow, label, children, signInSlot }: Props) {
         <Card className="gate__card">
           <h1 className="gate__title">{label}</h1>
           <p className="sub" style={{ margin: "0 auto 16px" }}>
-            Sign in with your staff account to continue.
+            {prompt ?? "Sign in with your staff account to continue."}
           </p>
           {signInSlot ?? (
             <Link to="/">

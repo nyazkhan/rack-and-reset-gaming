@@ -11,9 +11,7 @@ export function EmptyState({
 }) {
   return (
     <div className="empty">
-      <div className="empty__icon" aria-hidden="true">
-        {icon}
-      </div>
+      <div className="empty__icon" aria-hidden="true">{icon}</div>
       <p className="empty__msg">{message}</p>
       {action}
     </div>

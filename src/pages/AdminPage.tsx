@@ -23,17 +23,30 @@ import { activeResources, loadRateRules, loadResources } from "@/lib/resources";
 import type { RateRule, Resource } from "@/types";
 
 const TABS: TabDef[] = [
-  { id: "overview", label: "Overview", icon: "◔" },
-  { id: "bookings", label: "Bookings", icon: "◷" },
-  { id: "food", label: "Food orders", icon: "▤" },
-  { id: "floor", label: "Live floor", icon: "▦" },
-  { id: "customers", label: "Customers", icon: "◍" },
-  { id: "users", label: "Users & roles", icon: "⚿" },
-  { id: "resources", label: "Resources", icon: "◉" },
-  { id: "menu", label: "Menu", icon: "☰" },
-  { id: "ops", label: "Ops", icon: "⚒" },
-  { id: "settings", label: "Settings", icon: "✦" },
+  { id: "overview", label: "Overview", icon: "◔", group: "Analytics" },
+  { id: "bookings", label: "Bookings", icon: "◷", group: "Operations" },
+  { id: "food", label: "Food orders", icon: "▤", group: "Operations" },
+  { id: "floor", label: "Live floor", icon: "▦", group: "Operations" },
+  { id: "customers", label: "Customers", icon: "◍", group: "People" },
+  { id: "users", label: "Users & roles", icon: "⚿", group: "People" },
+  { id: "resources", label: "Resources", icon: "◉", group: "Catalogue" },
+  { id: "menu", label: "Menu", icon: "☰", group: "Catalogue" },
+  { id: "ops", label: "Ops", icon: "⚒", group: "Business" },
+  { id: "settings", label: "Settings", icon: "✦", group: "Business" },
 ];
+
+const HEADING_SUB: Record<string, string> = {
+  overview: "Revenue, occupancy and what sold today",
+  bookings: "Every table reservation, past and upcoming",
+  food: "Kitchen tickets and their status",
+  floor: "What is in play right now",
+  customers: "Spend, visits and loyalty across the directory",
+  users: "Who can reach the kitchen, staff and admin areas",
+  resources: "Tables, stations and the rate rules that price them",
+  menu: "Items, prices and what is 86'd",
+  ops: "Expenses, shifts and the 30-day profit view",
+  settings: "WhatsApp templates, loyalty and branding",
+};
 
 export function AdminPage() {
   const [params, setParams] = useSearchParams();
@@ -67,16 +80,18 @@ export function AdminPage() {
       tabs={TABS}
       active={tab}
       onTab={setTab}
+      heading={TABS.find((t) => t.id === tab)?.label ?? "Overview"}
+      headingSub={HEADING_SUB[tab]}
       actions={
         <>
-          <Link to="/kitchen">
+          <Link to="/print?report=day">
             <Button size="sm" variant="ghost">
-              Kitchen
+              Day closing
             </Button>
           </Link>
-          <Link to="/print">
+          <Link to="/print?report=gst">
             <Button size="sm" variant="ghost">
-              Print
+              GST report
             </Button>
           </Link>
         </>

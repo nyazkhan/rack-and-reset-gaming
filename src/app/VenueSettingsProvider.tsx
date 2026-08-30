@@ -9,7 +9,6 @@ import {
   savePublicSettings,
 } from "@/services/settings";
 import type { OpsSettings, PublicSettings } from "@/services/settings";
-import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { canSeePrint } from "@/lib/roles";
 
@@ -34,31 +33,24 @@ export function useVenueSettings(): Ctx {
 export function VenueSettingsProvider({ children }: { children: ReactNode }) {
   const [publicSettings, setPublicSettings] = useState<PublicSettings>(DEFAULT_PUBLIC);
   const [settings, setSettings] = useState<OpsSettings>(DEFAULT_OPS);
-  const { setVenueDefault } = useTheme();
   const { role, loading: authLoading } = useAuth();
 
   const staff = canSeePrint(role);
 
   const reload = useCallback(async () => {
-    const pub = await loadPublicSettings();
-    setPublicSettings(pub);
-    setVenueDefault(pub.defaultTheme);
+    setPublicSettings(await loadPublicSettings());
     if (staff) setSettings(await loadOpsSettings());
-  }, [setVenueDefault, staff]);
+  }, [staff]);
 
   useEffect(() => {
     if (authLoading) return;
     void reload();
   }, [reload, authLoading]);
 
-  const savePublic = useCallback(
-    async (patch: Partial<PublicSettings>) => {
-      await savePublicSettings(patch);
-      setPublicSettings((s) => ({ ...s, ...patch }));
-      if (patch.defaultTheme) setVenueDefault(patch.defaultTheme);
-    },
-    [setVenueDefault],
-  );
+  const savePublic = useCallback(async (patch: Partial<PublicSettings>) => {
+    await savePublicSettings(patch);
+    setPublicSettings((s) => ({ ...s, ...patch }));
+  }, []);
 
   const saveOps = useCallback(async (patch: Partial<OpsSettings>) => {
     await saveOpsSettings(patch);

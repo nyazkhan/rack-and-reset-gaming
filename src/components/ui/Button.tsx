@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "ghost" | "accent" | "danger" | "quiet";
-type Size = "md" | "sm" | "xs";
+type Variant = "primary" | "dark" | "ghost" | "accent" | "danger" | "quiet";
+type Size = "lg" | "md" | "sm" | "xs";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

@@ -1,0 +1,211 @@
+/* =========================================================================
+   Counter screen. Used one-handed on a tablet behind the bar, often in low
+   light with someone waiting — so: big targets, high contrast, no hover-only
+   affordances, and the running total always legible from arm's length.
+   ========================================================================= */
+
+.ct { min-height: 100dvh; background: var(--bg-neutral); }
+
+.ct-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  padding: 12px 20px; background: var(--paper); box-shadow: var(--sh-card);
+  position: sticky; top: 0; z-index: 10;
+}
+.ct-clock {
+  font-family: var(--display); font-size: 22px; font-weight: var(--fw-extrabold);
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+.ct-stats { display: flex; gap: 26px; }
+.ct-stats > span { text-align: center; }
+.ct-stats b {
+  display: block; font-family: var(--display); font-size: 19px;
+  font-weight: var(--fw-extrabold); line-height: 1.2;
+}
+.ct-stats span span { font-size: 11px; color: var(--text-secondary); }
+.ct-stats .ct-stat--warn b,
+.ct-stats .ct-stat--warn span { color: var(--warning-dark); }
+
+/* ---- Floor grid ---------------------------------------------------------- */
+.ct-floor {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px; padding: 18px 20px 40px; max-width: 1400px; margin: 0 auto;
+}
+.ct-card {
+  position: relative; overflow: hidden; text-align: left;
+  background: var(--paper); border-radius: var(--r-md); box-shadow: var(--sh-card);
+  padding: 15px 15px 15px 20px; min-height: 122px;
+  display: flex; flex-direction: column;
+  transition: transform .14s ease, box-shadow .18s ease;
+}
+.ct-card:hover { box-shadow: var(--sh-dropdown); }
+.ct-card:active { transform: scale(.985); }
+.ct-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+.ct-card.is-free::before { background: var(--success); }
+.ct-card.is-soon::before { background: var(--warning); }
+.ct-card.is-busy::before { background: var(--error); }
+
+/* Time is up and nobody has settled — the one card that should nag. */
+.ct-card.is-over { border-color: var(--warning); background: var(--warning-lighter); }
+.ct-card.is-over::before { background: var(--warning); }
+.ct-card.is-over .ct-card__rem { color: var(--warning-dark); }
+
+.ct-card b { font-size: 14px; font-weight: var(--fw-bold); }
+.ct-card__who { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.ct-card__foot {
+  margin-top: auto; padding-top: 12px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+}
+.ct-card__amt {
+  font-family: var(--display); font-size: 18px; font-weight: var(--fw-extrabold);
+  font-variant-numeric: tabular-nums;
+}
+.ct-card__rem { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.ct-card.is-busy .ct-card__rem { color: var(--error-dark); font-weight: var(--fw-semibold); }
+.ct-card__cta { font-size: 13px; font-weight: var(--fw-bold); color: var(--primary-dark); }
+
+/* ---- Sheets -------------------------------------------------------------- */
+.ct-live {
+  display: flex; align-items: center; gap: 9px;
+  border-radius: var(--r-sm); padding: 10px 13px;
+  font-size: 13px; font-weight: var(--fw-semibold);
+  background: rgba(255, 86, 48, .12); color: var(--error-dark);
+}
+.ct-live--free { background: rgba(34, 197, 94, .14); color: var(--success-dark); }
+.ct-live--over { background: rgba(255, 171, 0, .16); color: var(--warning-dark); }
+.ct-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+
+.ct-field { margin: 18px 0; }
+.ct-bigrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.ct-bigrow .chip { flex: 1 1 auto; min-width: 64px; justify-content: center; height: 46px; font-size: 14px; font-weight: var(--fw-bold); }
+
+.ct-bill { border-top: 1px dashed var(--line-strong); margin-top: 18px; padding-top: 14px; }
+.ct-bline {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 6px 0; font-size: 13.5px; color: var(--text-secondary);
+}
+.ct-bline b { color: var(--text); font-weight: var(--fw-semibold); }
+.ct-btotal {
+  display: flex; justify-content: space-between; gap: 12px;
+  border-top: 1px dashed var(--line-strong); margin-top: 10px; padding-top: 14px;
+  font-size: 19px; font-weight: var(--fw-bold);
+}
+
+.ct-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.ct-act {
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  padding: 14px 12px; text-align: center; font-size: 13.5px; font-weight: var(--fw-bold);
+  color: var(--text); transition: background .15s, border-color .15s;
+}
+.ct-act:hover:not(:disabled) { background: rgba(145, 158, 171, .08); border-color: var(--text); }
+.ct-act:disabled { opacity: .5; cursor: default; }
+.ct-act i { display: block; font-style: normal; font-size: 19px; margin-bottom: 6px; }
+.ct-act--wide {
+  grid-column: 1 / -1; background: var(--grey-800); color: #fff; border-color: var(--grey-800);
+}
+.ct-act--wide:hover:not(:disabled) { background: var(--grey-700); border-color: var(--grey-700); }
+
+/* ---- Order pad ----------------------------------------------------------- */
+.ct-menu {
+  max-height: min(46dvh, 400px); overflow-y: auto;
+  margin: 8px -4px 0; padding: 0 4px;
+}
+.ct-mitem {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px dashed var(--line);
+}
+.ct-mitem:last-child { border-bottom: none; }
+.ct-mitem.is-off { opacity: .5; }
+.ct-mitem b { display: block; font-size: 14px; font-weight: var(--fw-semibold); }
+.ct-mitem__pr { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+.ct-add {
+  width: 38px; height: 38px; flex: none;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  font-size: 15px; font-weight: var(--fw-bold); color: var(--primary-dark);
+  display: grid; place-items: center; transition: all .15s;
+}
+.ct-add:hover { background: rgba(0, 167, 111, .1); border-color: var(--primary); }
+
+.ct-sendbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border-top: 1px solid var(--line); margin: 16px -24px -24px;
+  padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+  background: var(--paper); border-radius: 0 0 var(--r-lg) var(--r-lg);
+  position: sticky; bottom: -24px;
+}
+
+@media (max-width: 600px) {
+  .ct-top { gap: 10px; padding: 10px 14px; }
+  .ct-stats { gap: 16px; order: 3; width: 100%; justify-content: space-between; }
+  .ct-floor { padding: 14px; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .ct-acts { grid-template-columns: 1fr; }
+}
+
+/* ---- Settled tonight ------------------------------------------------------ */
+/* Sits under the floor: closed tabs the manager still has to find, because the
+   customer is usually still in the room when they ask for the bill. */
+.ct-settled { max-width: 1400px; margin: 0 auto 40px; padding: 0 20px; }
+.ct-settled__bar {
+  width: 100%; display: flex; align-items: center; gap: 14px; cursor: pointer;
+  background: var(--bg-paper); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 13px 16px; text-align: left;
+  font: inherit; color: inherit; box-shadow: var(--shadow-xs);
+}
+.ct-settled__bar:hover { border-color: var(--text-disabled); }
+.ct-settled.is-open .ct-settled__bar { border-radius: var(--r-md) var(--r-md) 0 0; }
+.ct-settled__ttl { font-size: 13px; color: var(--text-secondary); }
+.ct-settled__ttl b { font-size: 15px; color: var(--text-primary); }
+.ct-settled__split { display: flex; gap: 12px; flex: 1; }
+.ct-settled__split em {
+  font-style: normal; font-size: 12px; color: var(--text-secondary);
+}
+.ct-settled__tot {
+  font-family: var(--display); font-size: 17px; font-weight: var(--fw-extrabold);
+}
+.ct-settled__chev { color: var(--text-disabled); font-size: 12px; }
+
+.ct-settled__body {
+  border: 1px solid var(--border); border-top: 0;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  background: var(--bg-paper); padding: 14px 16px 6px;
+}
+.ct-settled__find {
+  width: 100%; padding: 11px 13px; font: inherit; font-size: 15px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--bg-default); color: var(--text-primary);
+}
+.ct-settled__list { list-style: none; margin: 10px 0 0; padding: 0; }
+
+.ct-srow {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 2px; border-top: 1px solid var(--border-light, var(--border));
+}
+.ct-srow:first-child { border-top: 0; }
+.ct-srow__who { flex: 1; min-width: 0; }
+.ct-srow__who b { display: block; font-size: 14px; }
+.ct-srow__who span {
+  display: block; font-size: 12px; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ct-srow__pay { font-size: 11px; color: var(--text-secondary); }
+.ct-srow__amt {
+  font-family: var(--display); font-weight: var(--fw-bold); font-size: 15px;
+  min-width: 68px; text-align: right;
+}
+.ct-srow__acts { display: flex; gap: 6px; }
+.ct-mini {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  font-size: 12px; font-weight: var(--fw-semibold);
+  color: var(--text-primary); text-decoration: none; white-space: nowrap;
+}
+.ct-mini:hover { border-color: var(--text-disabled); background: var(--bg-neutral, transparent); }
+
+@media (max-width: 720px) {
+  .ct-settled { padding: 0 14px; }
+  .ct-settled__split { display: none; }
+  .ct-srow { flex-wrap: wrap; }
+  .ct-srow__who { flex: 1 1 100%; }
+  .ct-srow__amt { margin-left: auto; }
+}

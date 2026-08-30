@@ -33,7 +33,13 @@ export interface RateRule {
 }
 
 export type BookingStatus = "confirmed" | "cancelled" | "completed" | "noshow";
-export type PayMethod = "venue" | "online";
+/**
+ * "venue" and "online" are the legacy values still present on old bookings.
+ * Anything settled at the counter records how it was actually paid.
+ */
+export type PayMethod = "venue" | "online" | "cash" | "upi" | "card";
+
+export const SETTLE_METHODS = ["cash", "upi", "card"] as const;
 
 export interface FoodLine {
   name: string;
@@ -66,6 +72,9 @@ export interface Booking {
   status: BookingStatus;
   paid?: boolean;
   payMethod?: PayMethod;
+  settledAt?: unknown;
+  /** Who took the money, for the day-closing report. */
+  settledBy?: string | null;
   food?: FoodLine[];
   code?: string;
   source?: string;

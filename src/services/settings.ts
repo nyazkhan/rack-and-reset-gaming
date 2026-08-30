@@ -1,23 +1,17 @@
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db, isDemo } from "@/services/firebase";
 import { VENUE } from "@/lib/constants";
-import { isThemeId, DEFAULT_THEME_ID } from "@/themes";
-import type { ThemeId } from "@/themes";
 
 /**
  * settings/public — venue branding every visitor may read.
  * Kept separate from settings/ops because the rules restrict that document to
- * staff, and the public site needs the default theme before anyone signs in.
+ * staff, and the public site needs branding before anyone signs in.
  */
 export interface PublicSettings {
-  defaultTheme: ThemeId;
   brandName: string;
 }
 
-export const DEFAULT_PUBLIC: PublicSettings = {
-  defaultTheme: DEFAULT_THEME_ID,
-  brandName: VENUE.name,
-};
+export const DEFAULT_PUBLIC: PublicSettings = { brandName: VENUE.name };
 
 export async function loadPublicSettings(): Promise<PublicSettings> {
   if (isDemo()) return { ...DEFAULT_PUBLIC };
@@ -26,7 +20,6 @@ export async function loadPublicSettings(): Promise<PublicSettings> {
     if (!snap.exists()) return { ...DEFAULT_PUBLIC };
     const d = snap.data();
     return {
-      defaultTheme: isThemeId(d.defaultTheme) ? d.defaultTheme : DEFAULT_THEME_ID,
       brandName: typeof d.brandName === "string" && d.brandName ? d.brandName : VENUE.name,
     };
   } catch {
@@ -44,7 +37,6 @@ export async function savePublicSettings(patch: Partial<PublicSettings>): Promis
  * Staff-only under firestore.rules.
  */
 export interface OpsSettings {
-  // WhatsApp / MSG91 — consumed by Cloud Functions
   waEnabled: boolean;
   waNumber: string;
   waNamespace: string;
@@ -58,11 +50,8 @@ export interface OpsSettings {
   notifyReady: boolean;
   notifyReceipt: boolean;
   notifyWhatsApp: boolean;
-
-  // Payments (kept for parity; no gateway wired yet)
   razorpayKey: string;
   razorpayMode: string;
-
   loyaltyEvery: number;
 }
 

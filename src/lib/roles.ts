@@ -51,23 +51,38 @@ export async function setUserRole(uid: string, role: Role, meta: RoleMeta = {}):
   return role;
 }
 
-/** Ensure a directory stub exists so the user shows up in Admin → Users. */
+/** Local part of an email, or the last four digits — never a blank name. */
+function fallbackName(user: User): string {
+  if (user.displayName) return user.displayName;
+  if (user.email) return user.email.split("@")[0] ?? "Guest";
+  if (user.phoneNumber) return `Guest ${user.phoneNumber.slice(-4)}`;
+  return "Guest";
+}
+
+/**
+ * Ensure a directory stub exists so the user shows up in Admin → Users.
+ * Accounts arrive by phone or by Google, so either identifier may be absent.
+ */
 export async function ensureUserDirectory(user: User | null): Promise<void> {
   if (!user?.uid || isDemo()) return;
   const ref = doc(db(), "customers", user.uid);
+  const phone = user.phoneNumber ? user.phoneNumber.replace(/^\+91/, "") : "";
   try {
     const snap = await getDoc(ref);
     if (snap.exists()) {
+      const data = snap.data();
       const patch: Record<string, string> = {};
-      if (user.email && !snap.data().email) patch.email = user.email;
-      if (user.displayName && !snap.data().name) patch.name = user.displayName;
+      if (user.email && !data.email) patch.email = user.email;
+      if (user.displayName && !data.name) patch.name = user.displayName;
+      // A verified number always wins over one typed at the counter.
+      if (phone && data.phone !== phone) patch.phone = phone;
       if (Object.keys(patch).length) await setDoc(ref, patch, { merge: true });
       return;
     }
     await setDoc(ref, {
       email: user.email || "",
-      name: user.displayName || (user.email || "").split("@")[0] || "Guest",
-      phone: "",
+      name: fallbackName(user),
+      phone,
       visits: 0,
       totalSpend: 0,
       totalHours: 0,
@@ -90,6 +105,13 @@ export const roleAtLeast = (role: Role, min: Role): boolean => RANK[role] >= RAN
 /** Kitchen is a peer of staff, not a subset — both reach the KOT board. */
 export const canSeeKitchen = (role: Role): boolean =>
   role === "kitchen" || role === "staff" || role === "admin";
+
+/**
+ * The counter shows money and writes bookings, both of which firestore.rules
+ * gates on `isStaff()` — and kitchen is a peer of staff, not a subset. Letting
+ * a kitchen login open /floor gives them a permanently empty screen.
+ */
+export const canSeeCounter = (role: Role): boolean => role === "staff" || role === "admin";
 
 export const canSeeAdmin = (role: Role): boolean => role === "admin";
 export const canSeePrint = (role: Role): boolean => role === "admin" || role === "staff";

@@ -55,7 +55,13 @@ service cloud.firestore {
     }
     match /slots/{id} {
       allow read: if true;
-      allow create: if request.auth != null;
+      // A slot blocks a table for everyone, and slots are world-readable, so
+      // creating one must mean you own the booking behind it. The booking doc
+      // is written first and the slot reuses its id, so it always exists here.
+      allow create: if isStaff() ||
+        (request.auth != null &&
+         exists(/databases/$(database)/documents/bookings/$(id)) &&
+         get(/databases/$(database)/documents/bookings/$(id)).data.uid == request.auth.uid);
       allow update, delete: if isStaff() ||
         // customer frees their slot on cancel (slot id == booking id)
         (request.auth != null &&

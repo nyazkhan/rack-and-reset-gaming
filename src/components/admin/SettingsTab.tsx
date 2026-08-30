@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button, Card, SelectField, TextField, useToast } from "@/components/ui";
 import { useVenueSettings } from "@/app/VenueSettingsProvider";
-import { useTheme } from "@/hooks/useTheme";
 import type { OpsSettings, PublicSettings } from "@/services/settings";
-import type { ThemeId } from "@/themes";
 
 function Toggle({
   label,
@@ -29,7 +27,6 @@ function Toggle({
 
 export function SettingsTab() {
   const { settings, publicSettings, saveOps, savePublic } = useVenueSettings();
-  const { themes, themeId, setTheme, isUserChoice, resetToVenueDefault } = useTheme();
   const { toast, error: toastError } = useToast();
   const [draft, setDraft] = useState<OpsSettings>(settings);
   const [pub, setPub] = useState<PublicSettings>(publicSettings);
@@ -62,63 +59,12 @@ export function SettingsTab() {
   return (
     <div className="section-gap">
       <Card>
-        <div className="panel-head">
+        <div className="card__head">
           <div>
-            <h3 className="panel-title" style={{ fontSize: 17 }}>
-              Default theme
-            </h3>
-            <p className="panel-sub">
-              What every visitor sees until they pick their own. Saved to{" "}
-              <code>settings/public.defaultTheme</code>, which every visitor can read.
-            </p>
-          </div>
-        </div>
-
-        <div className="picks">
-          {themes.map((t) => (
-            <button
-              key={t.id}
-              className={`pick${pub.defaultTheme === t.id ? " is-on" : ""}`}
-              onClick={() => setPub((p) => ({ ...p, defaultTheme: t.id as ThemeId }))}
-              aria-pressed={pub.defaultTheme === t.id}
-            >
-              <span className="row gap-8">
-                <span className="theme-switch__dots" aria-hidden="true">
-                  {t.swatches.map((c) => (
-                    <span key={c} className="theme-switch__dot" style={{ background: c }} />
-                  ))}
-                </span>
-                {t.name}
-              </span>
-              <small>{t.description}</small>
-            </button>
-          ))}
-        </div>
-
-        <div className="row gap-8 wrapf" style={{ marginTop: 14 }}>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setTheme(pub.defaultTheme)}
-            disabled={themeId === pub.defaultTheme}
-          >
-            Preview it here
-          </Button>
-          {isUserChoice && (
-            <Button size="sm" variant="quiet" onClick={resetToVenueDefault}>
-              Clear my override (currently {themeId})
-            </Button>
-          )}
-        </div>
-      </Card>
-
-      <Card>
-        <div className="panel-head">
-          <div>
-            <h3 className="panel-title" style={{ fontSize: 17 }}>
+            <h3 className="card__title">
               WhatsApp notifications
             </h3>
-            <p className="panel-sub">
+            <p className="card__sub">
               MSG91 template IDs. The authkey lives as a server secret and never reaches this page.
             </p>
           </div>
@@ -195,8 +141,8 @@ export function SettingsTab() {
       </Card>
 
       <Card>
-        <div className="panel-head">
-          <h3 className="panel-title" style={{ fontSize: 17 }}>
+        <div className="card__head">
+          <h3 className="card__title">
             Loyalty &amp; payments
           </h3>
         </div>

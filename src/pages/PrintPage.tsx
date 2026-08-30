@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { Button, Chip } from "@/components/ui";
+import { LogoPlaque } from "@/components/layout/Logo";
 import { db, isDemo } from "@/services/firebase";
 import { demoBookings, demoOrders } from "@/lib/demoData";
 import { billLinesFromBooking } from "@/lib/bookings";
+import { payLabel, receiptFile, receiptText, whatsAppLink } from "@/lib/receipt";
+import type { Bill } from "@/lib/bookings";
 import { foodTotal, gstSummary, isActive, metrics, tableTotal } from "@/lib/analytics";
 import { VENUE } from "@/lib/constants";
 import { dateLabel, fmtH, inr, todayStr } from "@/lib/formatters";
@@ -21,7 +24,7 @@ const REPORTS: { id: Report; label: string }[] = [
 function Header({ title, sub }: { title: string; sub: string }) {
   return (
     <>
-      <h1>{VENUE.name}</h1>
+      <LogoPlaque width={188} mono className="doc__plaque" />
       <p className="meta">{VENUE.address}</p>
       <p className="meta">{VENUE.phone}</p>
       <div className="rule" />
@@ -31,8 +34,7 @@ function Header({ title, sub }: { title: string; sub: string }) {
   );
 }
 
-function Receipt({ booking, orders }: { booking: Booking; orders: Order[] }) {
-  const bill = billLinesFromBooking(booking, orders);
+function Receipt({ booking, bill }: { booking: Booking; bill: Bill }) {
   return (
     <div className="doc doc--receipt">
       <Header
@@ -60,9 +62,7 @@ function Receipt({ booking, orders }: { booking: Booking; orders: Order[] }) {
         <span>Total</span>
         <span>{inr(bill.total)}</span>
       </div>
-      <p className="meta" style={{ marginTop: 8 }}>
-        {booking.payMethod === "online" ? "Paid online" : "Pay at counter"}
-      </p>
+      <p className="meta" style={{ marginTop: 8 }}>{payLabel(booking)}</p>
       <p className="foot">Thanks for playing. See you again.</p>
     </div>
   );
@@ -230,6 +230,80 @@ function GstReport({ rows, from, to }: { rows: Booking[]; from: string; to: stri
   );
 }
 
+/**
+ * Sends the bill to the customer.
+ *
+ * WhatsApp is a real link, not a scripted `window.open` — a popup blocker will
+ * swallow the latter, and the button has to be dependable. It carries the
+ * itemised bill as text, which is the only thing a wa.me link can carry.
+ *
+ * The picture of the bill is a second, separate action, because attaching a
+ * file is only possible through the native share sheet. Offering it as "share"
+ * on a desktop would hand the manager an OS dialog with no WhatsApp in it,
+ * which is exactly the wrong outcome.
+ */
+function ShareReceipt({ booking, bill }: { booking: Booking; bill: Bill }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // Built ahead of the click: Safari drops the user-gesture permission across
+  // an await, so the image has to be ready before the button is pressed.
+  useEffect(() => {
+    let alive = true;
+    void receiptFile(booking, bill).then((f) => {
+      if (alive) setFile(f);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [booking, bill]);
+
+  const nav = navigator as Navigator & {
+    canShare?: (d: unknown) => boolean;
+    share?: (d: unknown) => Promise<void>;
+  };
+  const canShareFile = !!file && !!nav.share && !!nav.canShare?.({ files: [file] });
+
+  const sendImage = useCallback(async () => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      if (canShareFile && nav.share) {
+        await nav.share({ files: [file], text: receiptText(booking, bill) });
+        return;
+      }
+      // No share sheet: hand over the PNG so it can be attached by hand.
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch (e) {
+      if (!(e instanceof Error && e.name === "AbortError")) {
+        console.warn("Could not share the bill image", e);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }, [file, canShareFile, nav, booking, bill]);
+
+  return (
+    <>
+      <a
+        href={whatsAppLink(booking, receiptText(booking, bill))}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <Button size="sm">Send on WhatsApp</Button>
+      </a>
+      <Button size="sm" variant="ghost" disabled={!file || busy} onClick={() => void sendImage()}>
+        {canShareFile ? "Share bill image" : "Save bill image"}
+      </Button>
+    </>
+  );
+}
+
 export function PrintPage() {
   const [params, setParams] = useSearchParams();
   const bookingId = params.get("booking");
@@ -296,12 +370,17 @@ export function PrintPage() {
     [params, setParams],
   );
 
+  const bill = useMemo(
+    () => (booking ? billLinesFromBooking(booking, orders) : null),
+    [booking, orders],
+  );
+
   const body = useMemo(() => {
     if (loading) return <p className="doc">Loading…</p>;
     if (error) return <p className="doc">{error}</p>;
     if (report === "receipt") {
       return booking ? (
-        <Receipt booking={booking} orders={orders} />
+        <Receipt booking={booking} bill={bill!} />
       ) : (
         <p className="doc">
           Open a receipt from Admin → Bookings, or add <code>?booking=&lt;id&gt;</code> to the URL.
@@ -310,7 +389,7 @@ export function PrintPage() {
     }
     if (report === "gst") return <GstReport rows={rows} from={from} to={to} />;
     return <DayClosing rows={rows} from={from} to={to} />;
-  }, [loading, error, report, booking, orders, rows, from, to]);
+  }, [loading, error, report, booking, bill, rows, from, to]);
 
   return (
     <div className="print-shell">
@@ -347,9 +426,14 @@ export function PrintPage() {
           </div>
         )}
 
-        <Button size="sm" onClick={() => window.print()}>
-          Print
-        </Button>
+        <div className="row gap-8">
+          {report === "receipt" && booking && bill && (
+            <ShareReceipt booking={booking} bill={bill} />
+          )}
+          <Button size="sm" onClick={() => window.print()}>
+            Print
+          </Button>
+        </div>
       </div>
 
       <div className="wrap">{body}</div>

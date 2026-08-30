@@ -1,4 +1,4 @@
-import { LAST_START } from "./constants";
+import { LAST_START, OPEN_H } from "./constants";
 
 export const pad = (n: number): string => String(n).padStart(2, "0");
 
@@ -14,9 +14,22 @@ export const fmtH = (h: number): string => {
   return d + (m ? ":30" : ":00") + " " + ap;
 };
 
-export const todayStr = (): string => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const isoOf = (d: Date): string =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+export const todayStr = (): string => isoOf(new Date());
+
+/**
+ * The trading day, which is not the calendar day. The venue runs to 2 am, so
+ * anything between midnight and opening still belongs to the night before — a
+ * table seated at 11 pm and settled at 12:30 am is one night's business, and
+ * the counter must keep showing it after the calendar date rolls over.
+ */
+export const venueDayStr = (now = new Date()): string => {
+  if (now.getHours() >= OPEN_H) return isoOf(now);
+  const d = new Date(now);
+  d.setDate(d.getDate() - 1);
+  return isoOf(d);
 };
 
 export const shiftDate = (iso: string, delta: number): string => {
@@ -41,8 +54,6 @@ export const defaultBookDate = (): string => {
   if (LAST_START <= nowH - 1) return shiftDate(todayStr(), 1);
   return todayStr();
 };
-
-export const phoneOk = (v: string): boolean => /^[6-9]\d{9}$/.test(v.replace(/\D/g, ""));
 
 export const initials = (name: string): string =>
   (name || "?")

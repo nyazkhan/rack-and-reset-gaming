@@ -1,27 +1,30 @@
-import { useTheme } from "@/hooks/useTheme";
-import { Button, Card, SkeletonCards } from "@/components/ui";
+import { Button, Card, Skeleton } from "@/components/ui";
 import { inr } from "@/lib/formatters";
 import { MiniTable } from "./MiniTable";
 import type { Resource } from "@/types";
 
-interface Props {
-  resources: Resource[];
-  loading: boolean;
-  onBook: (r: Resource) => void;
-}
+const TYPE_LABEL: Record<string, string> = {
+  snooker: "Snooker",
+  pool: "Pool",
+  console: "PlayStation",
+  lounge: "Lounge",
+};
 
 function TableCard({ r, onBook }: { r: Resource; onBook: (r: Resource) => void }) {
   return (
     <Card variant="interactive" className="tbl">
-      <MiniTable />
-      <div>
-        <div className="tbl__name">{r.name}</div>
-        <div className="tbl__meta">{r.meta}</div>
+      <div className="tbl__media">
+        <MiniTable />
+        <span className="tbl__tag">{TYPE_LABEL[r.type] ?? r.type}</span>
       </div>
-      <div className="spread">
+      <div className="tbl__body">
+        <h3 className="tbl__name">{r.name}</h3>
+        <p className="tbl__meta">{r.meta}</p>
+      </div>
+      <div className="tbl__foot">
         <span className="tbl__rate">
           {inr(r.rate)}
-          <span> /hr</span>
+          <span>/hr</span>
         </span>
         <Button size="sm" onClick={() => onBook(r)}>
           {r.cta}
@@ -31,28 +34,29 @@ function TableCard({ r, onBook }: { r: Resource; onBook: (r: Resource) => void }
   );
 }
 
-/** grid-3 · carousel · list-rows — same cards, three arrangements. */
-export function TableCards({ resources, loading, onBook }: Props) {
-  const { theme } = useTheme();
-  const variant = theme.layout.tableCards;
-
+export function TableCards({
+  resources,
+  loading,
+  onBook,
+}: {
+  resources: Resource[];
+  loading: boolean;
+  onBook: (r: Resource) => void;
+}) {
   if (loading) {
     return (
-      <div className="tables--grid-3">
-        <SkeletonCards n={3} h={220} />
+      <div className="tables">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} h={280} r={16} />
+        ))}
       </div>
     );
   }
-
-  const cards = resources.map((r) => <TableCard key={r.id} r={r} onBook={onBook} />);
-
-  if (variant === "carousel") {
-    return (
-      <div className="tables--carousel">
-        <div className="scroll-x">{cards}</div>
-      </div>
-    );
-  }
-
-  return <div className={`tables--${variant}`}>{cards}</div>;
+  return (
+    <div className="tables">
+      {resources.map((r) => (
+        <TableCard key={r.id} r={r} onBook={onBook} />
+      ))}
+    </div>
+  );
 }

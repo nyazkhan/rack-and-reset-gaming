@@ -1,226 +1,159 @@
-import { useCallback, useEffect, useState } from "react";
-import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { MarketingLayout } from "@/components/layout/MarketingLayout";
-import { Hero, PlaySection } from "@/components/marketing/Hero";
-import { TableCards } from "@/components/marketing/TableCards";
+import { PageMeta } from "@/components/seo/PageMeta";
+import { Hero } from "@/components/marketing/Hero";
 import { Facilities } from "@/components/marketing/Facilities";
-import { MenuSection } from "@/components/marketing/MenuSection";
-import { CartBar } from "@/components/marketing/CartBar";
-import { BookingPanel } from "@/components/marketing/BookingPanel";
 import { VisitSection } from "@/components/marketing/VisitSection";
-import { AuthModal } from "@/components/marketing/AuthModal";
-import { ConfirmBookingModal } from "@/components/marketing/ConfirmBookingModal";
-import type { ConfirmPayload } from "@/components/marketing/ConfirmBookingModal";
-import { BookingSuccessModal } from "@/components/marketing/BookingSuccessModal";
+import { CartBar } from "@/components/marketing/CartBar";
 import { OrderStatusBanner } from "@/components/marketing/OrderStatusBanner";
-import { OrderToTableModal } from "@/components/marketing/OrderToTableModal";
+import { MiniTable } from "@/components/marketing/MiniTable";
+import { AuthModal } from "@/components/marketing/AuthModal";
+import { Button, Card, Skeleton } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
-import { useCart } from "@/hooks/useCart";
-import { useMenu } from "@/hooks/useMenu";
+import { useCartContext } from "@/app/CartProvider";
 import { useMyOrders } from "@/hooks/useMyOrders";
 import { useResources } from "@/hooks/useResources";
-import { useBooking, overlaps } from "@/hooks/useBooking";
+import { useAvailability } from "@/hooks/useAvailability";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { useToast } from "@/components/ui";
-import { GST_RATE } from "@/lib/constants";
-import { db, isDemo } from "@/services/firebase";
-import { bookingCode, dayBookings, findLiveBooking, saveBooking } from "@/lib/bookings";
-import { cartToOrderItems, createOrder } from "@/lib/orders";
-import { isLounge } from "@/lib/resources";
-import { todayStr } from "@/lib/formatters";
-import type { Booking, Resource } from "@/types";
+import { ACTIVITIES } from "@/lib/activities";
+import { defaultBookDate, fmtH, inr } from "@/lib/formatters";
 
+/**
+ * The homepage is a hub: it sends people to the thing they came for rather
+ * than trying to be every page at once. Each card shows live availability.
+ */
 export function HomePage() {
   const { user } = useAuth();
-  const { toast, error: toastError } = useToast();
-  const { resources, rateRules, loading: loadingResources } = useResources();
-  const { items: menu, loading: loadingMenu } = useMenu();
-  const cart = useCart();
-  const bk = useBooking(resources, rateRules);
+  const cart = useCartContext();
+  const { resources, loading } = useResources();
   const orders = useMyOrders(user?.uid);
+  const availability = useAvailability(defaultBookDate());
 
   const [authOpen, setAuthOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [confirmError, setConfirmError] = useState("");
-  const [booking, setBooking] = useState(false);
-  const [success, setSuccess] = useState<Booking | null>(null);
 
-  const [owpOpen, setOwpOpen] = useState(false);
-  const [owpBusy, setOwpBusy] = useState(false);
-  const [owpError, setOwpError] = useState("");
-  const [liveBooking, setLiveBooking] = useState<Booking | null>(null);
+  useScrollReveal([loading, resources.length]);
 
-  useScrollReveal([loadingResources, loadingMenu, menu.length]);
-
-  const foodTotal = cart.total;
-  const gst = Math.round(foodTotal * GST_RATE);
-  const grandTotal = bk.charge.amt + foodTotal + gst;
-
-  const pickResource = useCallback(
-    (r: Resource) => {
-      bk.setResource(r);
-      document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
-    },
-    [bk],
+  const cards = useMemo(
+    () =>
+      ACTIVITIES.map((a) => {
+        const mine = resources.filter((r) => r.type === a.resourceType);
+        const slots = availability.slots(mine, 1);
+        const next = slots.find((s) => !s.blocked);
+        return {
+          activity: a,
+          count: mine.length,
+          from: mine.length ? Math.min(...mine.map((r) => r.rate)) : 0,
+          next,
+        };
+      }).filter((c) => c.count > 0),
+    [resources, availability],
   );
-
-  const startBooking = useCallback(() => {
-    if (bk.startH === null) {
-      toast("Pick a start time first.");
-      return;
-    }
-    if (!user && !isDemo()) {
-      setAuthOpen(true);
-      return;
-    }
-    setConfirmError("");
-    setConfirmOpen(true);
-  }, [bk.startH, user, toast]);
-
-  const confirmBooking = useCallback(
-    async ({ name, phone, payMethod }: ConfirmPayload) => {
-      const r = bk.resource;
-      if (!r || bk.startH === null) return;
-      setConfirmError("");
-
-      if (isDemo()) {
-        setConfirmOpen(false);
-        toast("Preview mode — booking not saved.", "info");
-        return;
-      }
-
-      setBooking(true);
-      try {
-        if (user) {
-          const cs = await getDoc(doc(db(), "customers", user.uid));
-          if (cs.exists() && cs.data().banned) {
-            setConfirmError("Online booking is paused for this account — please call the venue.");
-            return;
-          }
-        }
-
-        // Re-check availability at the last moment; slots move fast on weekends.
-        const fresh = await dayBookings(r.name, bk.date);
-        if (overlaps(bk.startH, bk.hours, fresh)) {
-          setConfirmError("Sorry — that slot was just taken. Pick another time.");
-          await bk.refreshSlots();
-          return;
-        }
-
-        const saved = await saveBooking({
-          uid: user?.uid ?? null,
-          name,
-          phone,
-          email: user?.email ?? "",
-          table: r.name,
-          resourceId: r.id,
-          date: bk.date,
-          startH: bk.startH,
-          hours: bk.hours,
-          guests: isLounge(r) ? bk.guests : null,
-          rate: r.rate,
-          tableAmt: bk.charge.amt,
-          discount: bk.charge.disc,
-          discountLabels: bk.charge.labels,
-          food: cart.lines.map(({ key: _key, ...line }) => line),
-          foodAmt: foodTotal,
-          gst,
-          total: grandTotal,
-          payMethod,
-          status: "confirmed",
-          code: bookingCode(),
-          source: "web",
-        });
-
-        setConfirmOpen(false);
-        setSuccess(saved);
-        cart.clear();
-        await bk.refreshSlots();
-      } catch (e) {
-        setConfirmError(e instanceof Error ? e.message : "Booking failed. Please try again.");
-      } finally {
-        setBooking(false);
-      }
-    },
-    [bk, cart, user, foodTotal, gst, grandTotal, toast],
-  );
-
-  // Order-while-playing needs the booking the customer is sitting at right now.
-  const openOrderToTable = useCallback(async () => {
-    setCartOpen(false);
-    setOwpError("");
-    if (!user || isDemo()) {
-      setLiveBooking(null);
-      setOwpOpen(true);
-      if (!user) setAuthOpen(true);
-      return;
-    }
-    try {
-      const snap = await getDocs(
-        query(
-          collection(db(), "bookings"),
-          where("uid", "==", user.uid),
-          where("date", "==", todayStr()),
-        ),
-      );
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Booking);
-      setLiveBooking(findLiveBooking(list));
-    } catch (e) {
-      console.warn("Live booking lookup failed", e);
-      setLiveBooking(null);
-    }
-    setOwpOpen(true);
-  }, [user]);
-
-  const sendOrderToTable = useCallback(async () => {
-    if (!liveBooking) return;
-    setOwpBusy(true);
-    setOwpError("");
-    try {
-      const order = await createOrder({
-        bookingId: liveBooking.id,
-        uid: user?.uid ?? null,
-        resourceId: liveBooking.resourceId,
-        resource: liveBooking.table,
-        items: cartToOrderItems(cart.lines),
-        date: liveBooking.date,
-        source: "table",
-      });
-      cart.clear();
-      setOwpOpen(false);
-      toast(`Sent to the kitchen — KOT #${order.kot}`, "ok");
-    } catch (e) {
-      setOwpError(e instanceof Error ? e.message : "Could not send the order.");
-      toastError(e);
-    } finally {
-      setOwpBusy(false);
-    }
-  }, [liveBooking, cart, user, toast, toastError]);
-
-  // A signed-in user who was mid-booking should land back on the booking form.
-  useEffect(() => {
-    if (user && authOpen) setAuthOpen(false);
-  }, [user, authOpen]);
 
   return (
     <MarketingLayout onSignIn={() => setAuthOpen(true)}>
-      <OrderStatusBanner orders={orders} />
+      <PageMeta
+        title="Rack & Reset Gaming Faridabad | Snooker, Pool, PlayStation & Bowlman — Sector 86"
+        description="Rack & Reset Gaming in Sector 86, Faridabad — book snooker & pool tables, PlayStation consoles, and Bowlman kitchen food. Open daily 10 AM–2 AM. Call +91 78383 29347."
+        path="/"
+      />
 
+      <OrderStatusBanner orders={orders} />
       <Hero />
-      <PlaySection />
 
       <section className="sec" id="tables">
         <div className="wrap">
-          <p className="eyebrow">Tables &amp; stations</p>
-          <h2 className="h-sec">Pick your game</h2>
-          <TableCards resources={resources} loading={loadingResources} onBook={pickResource} />
+          <div className="sec__head">
+            <span className="eyebrow">Tables &amp; stations</span>
+            <h2 className="h-sec">Pick your game</h2>
+            <p className="sub">
+              Everything is charged by the hour. These counts are live — what you see is what's
+              free right now.
+            </p>
+          </div>
+
+          {loading ? (
+            <div className="hub">
+              {Array.from({ length: 4 }, (_, i) => (
+                <Skeleton key={i} h={280} r={16} />
+              ))}
+            </div>
+          ) : (
+            <div className="hub">
+              {cards.map(({ activity, count, from, next }) => (
+                <Link className="hubcard" to={`/${activity.slug}`} key={activity.slug}>
+                  <div className="hubcard__media">
+                    <MiniTable />
+                    <span className="hubcard__tag">{activity.eyebrow}</span>
+                  </div>
+                  <div className="grow">
+                    <h3 className="hubcard__name">{activity.name}</h3>
+                    <p className="hubcard__meta">
+                      {count} {count === 1 ? "table" : activity.resourceType === "console" ? "stations" : "tables"}
+                      {" · "}
+                      {activity.blurb.split(".")[0]}.
+                    </p>
+                  </div>
+                  <div className="hubcard__foot">
+                    <span className="hubcard__rate">
+                      from {inr(from)}
+                      <span>/hr</span>
+                    </span>
+                    {availability.loading ? (
+                      <span className="status status--neutral status--plain">checking…</span>
+                    ) : next ? (
+                      <span className="status status--ok status--plain">Free from {fmtH(next.h)}</span>
+                    ) : (
+                      <span className="status status--warn">Booked out</span>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       <Facilities />
-      <MenuSection items={menu} loading={loadingMenu} cart={cart} />
-      <BookingPanel bk={bk} resources={resources} foodTotal={foodTotal} onSubmit={startBooking} />
+
+      <section className="sec teaser">
+        <div className="wrap">
+          <div className="teaser__grid">
+            <Card className="teaser__card">
+              <span className="eyebrow">Bowlman kitchen</span>
+              <h2 className="h-sec" style={{ fontSize: 30 }}>
+                Food, brought to your table
+              </h2>
+              <p className="sub" style={{ fontSize: 15 }}>
+                Momos, bowls and appetizers cooked to order. Add it to your booking, or order
+                mid-game from wherever you're sitting.
+              </p>
+              <Link to="/food" style={{ marginTop: 22, display: "inline-block" }}>
+                <Button>See the menu</Button>
+              </Link>
+            </Card>
+            <Card className="teaser__card teaser__card--dark">
+              <span className="eyebrow" style={{ color: "var(--primary-light)" }}>
+                Reserve
+              </span>
+              <h2 className="h-sec" style={{ fontSize: 30, color: "#fff" }}>
+                Four taps to a table
+              </h2>
+              <p className="sub" style={{ fontSize: 15, color: "rgba(255,255,255,.72)" }}>
+                Pick what you want to play, a day, how long, and a time. We'll assign a free
+                table and hold it. Pay when you get here.
+              </p>
+              <Link to="/book" style={{ marginTop: 22, display: "inline-block" }}>
+                <Button variant="accent" style={{ background: "#fff", borderColor: "#fff" }}>
+                  Book a table
+                </Button>
+              </Link>
+            </Card>
+          </div>
+        </div>
+      </section>
+
       <VisitSection />
 
       <CartBar
@@ -230,32 +163,11 @@ export function HomePage() {
         onClose={() => setCartOpen(false)}
         onAddToBooking={() => {
           setCartOpen(false);
-          document.getElementById("book")?.scrollIntoView({ behavior: "smooth" });
-          toast("Added to your booking — confirm below.", "ok");
+          window.location.href = "/book";
         }}
-        onOrderNow={() => void openOrderToTable()}
+        onOrderNow={() => setCartOpen(false)}
       />
-
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
-      <ConfirmBookingModal
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        bk={bk}
-        total={grandTotal}
-        error={confirmError}
-        busy={booking}
-        onConfirm={(p) => void confirmBooking(p)}
-      />
-      <BookingSuccessModal booking={success} onClose={() => setSuccess(null)} />
-      <OrderToTableModal
-        open={owpOpen}
-        onClose={() => setOwpOpen(false)}
-        cart={cart}
-        liveBooking={liveBooking}
-        busy={owpBusy}
-        error={owpError}
-        onSend={() => void sendOrderToTable()}
-      />
     </MarketingLayout>
   );
 }

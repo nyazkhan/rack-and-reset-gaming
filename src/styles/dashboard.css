@@ -1,79 +1,91 @@
 /* =========================================================================
-   Admin and customer dashboards.
+   Dashboard content — Minimal v7.
    ========================================================================= */
 
-.panel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
-.panel-title { font-family: var(--display); font-size: 22px; font-weight: 500; }
-.panel-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.section-gap > * + * { margin-top: 24px; }
 
-.section-gap > * + * { margin-top: 20px; }
+/* ---- KPI grids ----------------------------------------------------------- */
+.kpis { display: grid; gap: 24px; }
+.kpis--6 { grid-template-columns: repeat(6, 1fr); }
+.kpis--4 { grid-template-columns: repeat(4, 1fr); }
+.kpis--3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1300px) { .kpis--6 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1100px) { .kpis--4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px)  { .kpis--3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .kpis { grid-template-columns: repeat(2, 1fr) !important; gap: 16px; } }
+@media (max-width: 420px)  { .kpis { grid-template-columns: 1fr !important; } }
 
-/* ---- KPI arrangements ---------------------------------------------------- */
-.kpis--grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
-@media (max-width: 1180px) { .kpis--grid-6 { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { .kpis--grid-6 { grid-template-columns: repeat(2, 1fr); } }
-
-.kpis--bento-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.kpis--bento-4 > :nth-child(1) { grid-column: span 2; grid-row: span 2; }
-.kpis--bento-4 > :nth-child(2) { grid-column: span 2; }
-@media (max-width: 900px) {
-  .kpis--bento-4 { grid-template-columns: repeat(2, 1fr); }
-  .kpis--bento-4 > :nth-child(1) { grid-column: span 2; grid-row: auto; }
-}
-
-.kpis--strip-scroll { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
-.kpis--strip-scroll::-webkit-scrollbar { display: none; }
-.kpis--strip-scroll > * { flex: none; width: 190px; }
+/* ---- Two-column content -------------------------------------------------- */
+.split { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
+.split--even { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1100px) { .split, .split--even { grid-template-columns: 1fr; } }
 
 /* ---- Charts -------------------------------------------------------------- */
 .chart { width: 100%; height: auto; overflow: visible; }
-.chart text { font-family: var(--mono); font-size: 9px; fill: var(--muted); }
+.chart text { font-family: var(--ui); font-size: 11px; fill: var(--text-secondary); }
 .chart .bar { fill: var(--primary); transition: fill .15s ease; }
-.chart .bar:hover { fill: var(--accent); }
-.chart .bar--prev { fill: var(--line); }
-.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .bar:hover { fill: var(--primary-dark); }
+.chart .bar--prev { fill: var(--grey-300); }
+.chart .grid { stroke: var(--line); stroke-dasharray: 3 3; }
 
-.heat { display: grid; grid-template-columns: 34px repeat(16, 1fr); gap: 2px; font-size: 9px; }
-.heat__cell { aspect-ratio: 1; border-radius: 3px; background: var(--card-alt); }
-.heat__label { font-family: var(--mono); color: var(--muted); font-size: 9px; display: flex; align-items: center; }
+.heat { display: grid; grid-template-columns: 40px repeat(16, 1fr); gap: 3px; }
+.heat__cell { aspect-ratio: 1; border-radius: var(--r-xs); background: var(--grey-200); }
+.heat__label {
+  font-size: 11px; color: var(--text-secondary); display: flex; align-items: center;
+  font-weight: var(--fw-semibold);
+}
 
 /* ---- Rows and lists ------------------------------------------------------ */
 .drow {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 0; border-bottom: 1px dashed var(--line); font-size: 14px;
 }
 .drow:last-child { border-bottom: none; }
-.drow__main b { font-size: 14px; }
-.drow__meta { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.drow__main b { font-size: 14px; font-weight: var(--fw-semibold); }
+.drow__meta { color: var(--text-secondary); font-size: 13px; margin-top: 3px; }
 
-.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-.filters input, .filters select { width: auto; min-width: 150px; }
+.filters {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 20px;
+}
+.filters input, .filters select { width: auto; min-width: 180px; }
+.filters .btn { margin-left: auto; }
 
 /* ---- Live floor ---------------------------------------------------------- */
-.floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-.floor__card { border-left: 4px solid var(--line); }
-.floor__card.is-busy { border-left-color: var(--danger); }
-.floor__card.is-soon { border-left-color: var(--warn); }
-.floor__card.is-free { border-left-color: var(--ok); }
-
-/* ---- Customer dashboard -------------------------------------------------- */
-.acct { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; }
-@media (max-width: 860px) { .acct { grid-template-columns: 1fr; } }
-.loyalty {
-  background: linear-gradient(140deg,
-    color-mix(in srgb, var(--accent) 22%, var(--card)),
-    var(--card));
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+.floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.floor__card { position: relative; overflow: hidden; padding-left: 24px; }
+.floor__card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: var(--grey-300);
 }
-.loyalty__count { font-family: var(--mono); font-size: 40px; color: var(--accent-soft); line-height: 1; }
-.loyalty__bar { height: 6px; border-radius: var(--r-full); background: var(--card-alt); overflow: hidden; margin-top: 12px; }
-.loyalty__fill { height: 100%; background: var(--accent); border-radius: var(--r-full); transition: width .3s ease; }
+.floor__card.is-busy::before { background: var(--error); }
+.floor__card.is-soon::before { background: var(--warning); }
+.floor__card.is-free::before { background: var(--success); }
 
-/* ---- Resource / menu editors --------------------------------------------- */
+/* ---- Customer account ---------------------------------------------------- */
+.acct { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 960px) { .acct { grid-template-columns: 1fr; } }
+
+.loyalty {
+  background: linear-gradient(135deg, var(--primary-darker), var(--primary-dark));
+  color: #fff; box-shadow: var(--sh-primary);
+}
+.loyalty .kpi__label, .loyalty p { color: rgba(255, 255, 255, .72); }
+.loyalty__count {
+  font-family: var(--display); font-size: 52px; font-weight: var(--fw-extrabold);
+  line-height: 1; color: #fff;
+}
+.loyalty .bar { background: rgba(255, 255, 255, .24); }
+.loyalty .bar__fill { background: var(--primary-light); }
+
+.profile-head { display: flex; align-items: center; gap: 16px; }
+
+/* ---- Menu / resource editors --------------------------------------------- */
 .mrow {
-  display: grid; grid-template-columns: 1fr 92px 92px 44px; gap: 10px; align-items: center;
-  padding: 9px 0; border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr 104px 104px 92px; gap: 16px; align-items: center;
+  padding: 14px 0; border-bottom: 1px dashed var(--line);
 }
 .mrow:last-child { border-bottom: none; }
-.mrow .cat { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
-@media (max-width: 620px) { .mrow { grid-template-columns: 1fr 70px 70px 44px; } }
+.mrow .cat {
+  font-size: 12px; color: var(--text-secondary); text-transform: capitalize; margin-top: 3px;
+}
+@media (max-width: 700px) { .mrow { grid-template-columns: 1fr 80px 80px 76px; gap: 10px; } }
